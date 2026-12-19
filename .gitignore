@@ -1,0 +1,9 @@
+# Local / Runtime Caches & Scratch Files
+cache/
+scratch/
+.agents/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*

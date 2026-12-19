@@ -1,0 +1,42 @@
+# NS Prime Sports - Robots & AI Search Crawler Rules
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /checkout/
+Disallow: /user/
+Disallow: /api/
+Disallow: /cache/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /cart.php
+Disallow: /login.php
+Disallow: /register.php
+Disallow: /forgot-password.php
+Disallow: /invoice.php
+
+# AI search & answer engine bots — explicitly allowed for GEO citations
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://nsprimesports.in/sitemap.xml

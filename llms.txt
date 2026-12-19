@@ -1,0 +1,51 @@
+# NS Prime Sports
+
+> NS Prime Sports is a cricket equipment manufacturer and sports accessories wholesaler based in Madhuban Bapudham, Ghaziabad, Uttar Pradesh (GSTIN: 09AIZPG1519P2ZF).
+
+Founded by Sagar Gupta alongside Co-Founder Neha Gupta, NS Prime Sports offers offline retail and wholesale in Ghaziabad as well as online ordering across India and internationally. Orders include optional bat knocking/oiling, AWB shipment tracking via ShipMarket Express, and free Pan-India delivery above INR 1999.
+
+## Key Pages
+
+- [Home](https://nsprimesports.in/): Storefront featuring tournament-grade cricket bats, protective gear, buying comparison guide, and FAQs.
+- [All Sports Equipment](https://nsprimesports.in/products.php): Full searchable and filterable catalog of cricket bats, pads, gloves, helmets, balls, and accessories.
+- [About Us](https://nsprimesports.in/about.php): Brand craftsmanship story, Ghaziabad warehouse details, GST compliance, and authenticity guarantees.
+- [Contact Us](https://nsprimesports.in/contact.php): Direct customer support form, phone helplines, and registered office address.
+- [Track Consignment](https://nsprimesports.in/track-order.php): Real-time 5-stage order and AWB shipment tracker powered by ShipMarket Logistics.
+- [Privacy Policy](https://nsprimesports.in/privacy.php): Data protection, cookie preferences, and customer privacy rights.
+
+## Product Departments
+
+- [Pranjit Biswas](https://nsprimesports.in/products.php?category=pranjit-biswas): Authentic Pranjit Biswas.
+- [English Willow Bats](https://nsprimesports.in/products.php?category=english-willow-bats): Authentic English Willow Bats (4 items, INR 10,999 - INR 17,499).
+- [Kashmir Willow Bats](https://nsprimesports.in/products.php?category=kashmir-willow-bats): Authentic Kashmir Willow Bats (3 items, INR 2,799 - INR 3,299).
+- [Batting Legguards & Pads](https://nsprimesports.in/products.php?category=batting-pads): Authentic Batting Legguards & Pads (3 items, INR 2,199 - INR 3,399).
+- [Batting Gloves](https://nsprimesports.in/products.php?category=batting-gloves): Authentic Batting Gloves (3 items, INR 1,799 - INR 2,499).
+- [Cricket Helmets & Protection](https://nsprimesports.in/products.php?category=cricket-helmets-protection): Authentic Cricket Helmets & Protection (3 items, INR 1,599 - INR 4,199).
+- [Leather Cricket Balls](https://nsprimesports.in/products.php?category=leather-cricket-balls): Authentic Leather Cricket Balls (3 items, INR 2,299 - INR 2,899).
+- [Sports Apparel & Kit Bags](https://nsprimesports.in/products.php?category=sports-apparel-kit-bags): Authentic Sports Apparel & Kit Bags (3 items, INR 999 - INR 4,499).
+- [Cricket Accessories & Grips](https://nsprimesports.in/products.php?category=accessories-grips): Authentic Cricket Accessories & Grips (2 items, INR 699 - INR 899).
+
+## Featured & Popular Products
+
+- [NS Prime Pink Day-Night Test Leather Cricket Balls (Box of 4)](https://nsprimesports.in/product-details.php?id=22): Leather Cricket Balls | SKU NSP-BAL-03 | INR 2,899.00 (In Stock) — Championship day-night pink match balls with black linen hand stitching.
+- [NS Prime White Storm 4-Piece Leather Match Balls (Box of 4)](https://nsprimesports.in/product-details.php?id=21): Leather Cricket Balls | SKU NSP-BAL-02 | INR 2,699.00 (In Stock) — Pure alum-tanned white leather with high-contrast emerald green stitching.
+- [NS Prime Carbon-Composite Pro Cricket Helmet](https://nsprimesports.in/product-details.php?id=19): Cricket Helmets & Protection | SKU NSP-HLM-02 | INR 4,199.00 (In Stock) — Lightweight carbon shell with factory-fitted titanium safety visor.
+- [NS Prime Shadow Pro Pittards Leather Batting Gloves](https://nsprimesports.in/product-details.php?id=17): Batting Gloves | SKU NSP-GLV-02 | INR 2,499.00 (In Stock) — World-famous sheepskin Pittards leather palm for exceptional feel and sweat resistance.
+- [NS Prime Ultra-Light Split-Knee Test Batting Pads](https://nsprimesports.in/product-details.php?id=15): Batting Legguards & Pads | SKU NSP-PAD-02 | INR 3,399.00 (In Stock) — High-density plastazote foam cane ribs with gel-injected knee locator socket.
+- [NS Prime PowerDrive Pro Grade 1 English Willow Bat](https://nsprimesports.in/product-details.php?id=12): English Willow Bats | SKU NSP-BAT-ENG-04 | INR 12,999.00 (In Stock) — Full contour spine with duckbill toe profile for rapid bat flow and punchy cover drives.
+- [NS Prime Blackout Limited Edition English Willow Bat](https://nsprimesports.in/product-details.php?id=11): English Willow Bats | SKU NSP-BAT-ENG-03 | INR 17,499.00 (In Stock) — Stealth matte black decals on master-selected Grade 1+ cleft. Unrivalled explosive pickup.
+- [NS Prime Tournament Wheelie Duffle Kit Bag](https://nsprimesports.in/product-details.php?id=8): Sports Apparel & Kit Bags | SKU NSP-BAG-01 | INR 4,499.00 (In Stock) — Heavy-duty 1680D nylon with internal bat cave holding 3 bats, separate shoe compartment, and heavy-duty wheels.
+- [NS Prime Test Supreme 4-Piece Leather Balls (Box of 4)](https://nsprimesports.in/product-details.php?id=7): Leather Cricket Balls | SKU NSP-BAL-01 | INR 2,299.00 (In Stock) — Grade A alum tanned waterproof English leather with 80+ stitches hand-sewn seam. Red match balls.
+- [NS Prime Titanium Airflow Cricket Helmet](https://nsprimesports.in/product-details.php?id=6): Cricket Helmets & Protection | SKU NSP-HLM-01 | INR 3,499.00 (In Stock) — High impact ABS polymer shell with titanium grille and micro-metric size adjustment system.
+- [NS Prime Elite Test Batting Gloves (White/Red)](https://nsprimesports.in/product-details.php?id=5): Batting Gloves | SKU NSP-GLV-01 | INR 1,999.00 (In Stock) — Soft Pittards sheepskin palm, multi-flex split finger chambers with fiber inserts on lead fingers.
+- [NS Prime Armour Pro Test Batting Legguards](https://nsprimesports.in/product-details.php?id=4): Batting Legguards & Pads | SKU NSP-PAD-01 | INR 2,899.00 (In Stock) — Ultra-lightweight cane and micro-fibre facing with reinforced triple knee bolster and gel protection.
+
+## Contact & Location
+
+- Founder: Sagar Gupta | Co-Founder: Neha Gupta
+- Email: support@nsprimesports.in
+- Phone: +91 9899872515 | +91 7678331905
+- Location: F9/2, Near EWS Flats, Madhuban Bapudham, Govindpuram Opposite Cut, Matiyala, Ghaziabad, Uttar Pradesh 201002, India
+- GSTIN: 09AIZPG1519P2ZF
+- Service Area: Offline Retail/Wholesale (Ghaziabad) + Online Ordering Across India & International
+- Last Updated: 2026-12-19

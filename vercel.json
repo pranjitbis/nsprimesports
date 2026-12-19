@@ -1,0 +1,21 @@
+{
+  "functions": {
+    "api/vercel.php": {
+      "runtime": "vercel-php@0.7.4"
+    }
+  },
+  "routes": [
+    {
+      "src": "/(assets|uploads)/(.*)",
+      "dest": "/$1/$2"
+    },
+    {
+      "src": "/(robots\\.txt|sitemap\\.xml|llms\\.txt)",
+      "dest": "/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/vercel.php"
+    }
+  ]
+}
