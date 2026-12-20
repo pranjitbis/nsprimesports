@@ -23,8 +23,11 @@ $metaRobots = isset($metaRobots) && trim($metaRobots) !== ''
     ? trim($metaRobots)
     : ($isPrivateArea ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
 $canonicalUrl = isset($canonicalUrl) && trim($canonicalUrl) !== '' ? trim($canonicalUrl) : getCurrentCanonicalUrl();
+$ogUrl = isset($ogUrl) && trim($ogUrl) !== '' ? trim($ogUrl) : (function_exists('getCurrentLiveRequestUrl') ? getCurrentLiveRequestUrl() : $canonicalUrl);
 $ogType = isset($ogType) && trim($ogType) !== '' ? trim($ogType) : 'website';
-$ogImage = isset($ogImage) && trim($ogImage) !== '' ? trim($ogImage) : getBrandLogoUrl();
+$preferredOgImage = isset($ogImage) && trim($ogImage) !== '' ? trim($ogImage) : null;
+$ogImageMeta = getSocialShareImageMeta($preferredOgImage);
+$ogImage = $ogImageMeta['url'];
 $googleVerification = trim(getSetting('seo_google_verification', ''));
 $cartCount = getCartCount();
 $user = getLoggedInUser();
@@ -43,13 +46,20 @@ $user = getLoggedInUser();
         <meta name="google-site-verification" content="<?= e($googleVerification) ?>">
     <?php endif; ?>
 
-    <!-- Open Graph / Social Sharing -->
+    <!-- Open Graph / Social Sharing (WhatsApp, Facebook, LinkedIn) -->
     <meta property="og:site_name" content="<?= e($siteName) ?>">
     <meta property="og:title" content="<?= e($pageTitle) ?>">
     <meta property="og:description" content="<?= e($metaDescription) ?>">
     <meta property="og:type" content="<?= e($ogType) ?>">
-    <meta property="og:url" content="<?= e($canonicalUrl) ?>">
+    <meta property="og:url" content="<?= e($ogUrl) ?>">
     <meta property="og:image" content="<?= e($ogImage) ?>">
+    <?php if (str_starts_with($ogImage, 'https://')): ?>
+        <meta property="og:image:secure_url" content="<?= e($ogImage) ?>">
+    <?php endif; ?>
+    <meta property="og:image:type" content="<?= e($ogImageMeta['type']) ?>">
+    <meta property="og:image:width" content="<?= (int)$ogImageMeta['width'] ?>">
+    <meta property="og:image:height" content="<?= (int)$ogImageMeta['height'] ?>">
+    <meta property="og:image:alt" content="<?= e($pageTitle) ?>">
     <meta property="og:locale" content="en_IN">
 
     <!-- Twitter Card -->
@@ -57,6 +67,7 @@ $user = getLoggedInUser();
     <meta name="twitter:title" content="<?= e($pageTitle) ?>">
     <meta name="twitter:description" content="<?= e($metaDescription) ?>">
     <meta name="twitter:image" content="<?= e($ogImage) ?>">
+    <meta name="twitter:image:alt" content="<?= e($pageTitle) ?>">
 
     <?php if (!empty($jsonLdBlocks) && is_array($jsonLdBlocks)): ?>
         <?php foreach ($jsonLdBlocks as $ldBlock): ?>

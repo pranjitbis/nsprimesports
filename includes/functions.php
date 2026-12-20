@@ -135,6 +135,83 @@ function getBrandLogoUrl(): string {
 }
 
 /**
+ * Resolve WhatsApp / Open Graph compatible image metadata (URL, MIME, width, height)
+ * Ensures size <= 600KB and valid aspect ratio so WhatsApp/Meta crawlers always render thumbnails.
+ */
+function getSocialShareImageMeta(?string $preferredUrl = null): array {
+    $ogFallbackRel = 'assets/images/og-share.jpg';
+    $ogFallbackFs = __DIR__ . '/../' . $ogFallbackRel;
+    $fallbackMeta = [
+        'url'    => asset_url('images/og-share.jpg') . (is_file($ogFallbackFs) ? ('?v=' . @filemtime($ogFallbackFs)) : ''),
+        'type'   => 'image/jpeg',
+        'width'  => 1200,
+        'height' => 630,
+    ];
+    if (!is_file($ogFallbackFs)) {
+        $defLogoFs = __DIR__ . '/../assets/images/logo.png';
+        $fallbackMeta = [
+            'url'    => asset_url('images/logo.png') . (is_file($defLogoFs) ? ('?v=' . @filemtime($defLogoFs)) : ''),
+            'type'   => 'image/png',
+            'width'  => 572,
+            'height' => 573,
+        ];
+    }
+
+    $inspectLocalRel = function (string $relPath): ?array {
+        $clean = ltrim(str_replace('\\', '/', explode('?', $relPath)[0]), '/');
+        if (str_contains($clean, '..')) return null;
+        $fs = __DIR__ . '/../' . $clean;
+        if (!is_file($fs)) return null;
+        $sz = @filesize($fs);
+        if (!$sz || $sz > 600 * 1024) return null; // WhatsApp rejects large (> ~600KB) OG images
+        $info = @getimagesize($fs);
+        if (!$info || empty($info[0]) || empty($info[1])) return null;
+        $w = (int)$info[0];
+        $h = (int)$info[1];
+        if ($w < 200 || $h < 200) return null;
+        $ratio = $w / max(1, $h);
+        if ($ratio < 0.45 || $ratio > 2.4) return null; // Reject extreme tall screenshots (e.g. 1920x5816)
+        return [
+            'url'    => base_url($clean) . '?v=' . (@filemtime($fs) ?: time()),
+            'type'   => $info['mime'] ?? 'image/jpeg',
+            'width'  => $w,
+            'height' => $h,
+        ];
+    };
+
+    // 1. Page-specific preferred image (e.g. product primary photo)
+    $pref = trim((string)$preferredUrl);
+    if ($pref !== '') {
+        if (preg_match('#^https?://[^/]+(/.*)$#i', $pref, $m)) {
+            $meta = $inspectLocalRel($m[1]);
+            if ($meta) return $meta;
+        } elseif (!preg_match('#^https?://#i', $pref)) {
+            $meta = $inspectLocalRel($pref);
+            if ($meta) return $meta;
+        }
+        return [
+            'url'    => $pref,
+            'type'   => str_ends_with(strtolower(explode('?', $pref)[0]), '.png') ? 'image/png' : 'image/jpeg',
+            'width'  => 1200,
+            'height' => 630,
+        ];
+    }
+
+    // 2. Check configured brand logo only if reasonably sized & aspect-safe; otherwise use 1200x630 og-share.jpg
+    $relLogo = trim((string)getSetting('site_logo', ''));
+    if ($relLogo !== '' && !preg_match('#^https?://#i', $relLogo)) {
+        $cleanLogo = ltrim(str_replace('\\', '/', $relLogo), '/');
+        if (!str_starts_with($cleanLogo, 'uploads/') && !str_starts_with($cleanLogo, 'assets/')) {
+            $cleanLogo = 'uploads/' . $cleanLogo;
+        }
+        $meta = $inspectLocalRel($cleanLogo);
+        if ($meta) return $meta;
+    }
+
+    return $fallbackMeta;
+}
+
+/**
  * CSRF Protection
  */
 function csrf_token(): string {

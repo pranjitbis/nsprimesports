@@ -30,9 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         updateSetting('founder_name', trim($_POST['founder_name'] ?? 'Sagar Gupta'));
         updateSetting('cofounder_name', trim($_POST['cofounder_name'] ?? 'Neha Gupta'));
 
-        // Logo Upload
+        // Logo Upload / Reset
         $logoErr = '';
-        if (!empty($_FILES['site_logo']['name'])) {
+        if (!empty($_POST['reset_default_logo'])) {
+            updateSetting('site_logo', '');
+        } elseif (!empty($_FILES['site_logo']['name'])) {
             $upL = uploadFile($_FILES['site_logo'], 'logos');
             if ($upL['success']) {
                 updateSetting('site_logo', $upL['relative_path']);
@@ -495,7 +497,15 @@ foreach ($currencyPresets as $cpItem) {
                             <img src="<?= e(getBrandLogoUrl()) ?>" alt="Store Logo" class="ns-logo-preview">
                             <input type="file" name="site_logo" class="form-control form-control-ns" accept="image/png,image/jpeg,image/webp">
                         </div>
-                        <div class="form-text text-secondary x-small">Recommended PNG/WebP/JPG (max 5 MB). Updates navbar, footer, admin &amp; invoices immediately.</div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-1">
+                            <div class="form-text text-secondary x-small m-0">Recommended PNG/WebP/JPG (max 5 MB).</div>
+                            <?php if ($currentLogo !== ''): ?>
+                                <div class="form-check m-0">
+                                    <input class="form-check-input" type="checkbox" name="reset_default_logo" id="chkResetLogo" value="1">
+                                    <label class="form-check-label text-warning x-small fw-semibold cursor-pointer" for="chkResetLogo">Reset to Default Crest</label>
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             </div>
