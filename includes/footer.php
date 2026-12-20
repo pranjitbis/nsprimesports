@@ -93,14 +93,18 @@ $footerCats = $db->query("SELECT name, slug FROM categories WHERE status = 'acti
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Bottom Row -->
-            <div class="ns-footer-bottom d-flex flex-column flex-md-row justify-content-between align-items-center text-center text-md-start">
-                <div>
-                    &copy; <span id="nsCopyYear"><?= date('Y') ?></span> <strong class="text-white"><?= e(stripos($siteName, 'Pvt') !== false ? $siteName : $siteName . ' Pvt. Ltd.') ?></strong> All Rights Reserved.
-                </div>
-                <div class="mt-2 mt-md-0">
-                    <span class="text-secondary small">Authorized Cricket &amp; Sports Equipment Manufacturer (Pvt. Ltd.)</span>
+        <!-- Full-Width Bottom Copyright Bar -->
+        <div class="ns-footer-bottom w-100 mt-5">
+            <div class="container-fluid px-3 px-md-4 px-xl-5">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center text-center text-md-start gap-2 ns-footer-bottom-row">
+                    <div>
+                        &copy; <span id="nsCopyYear"><?= date('Y') ?></span> <strong class="text-white"><?= e(stripos($siteName, 'Pvt') !== false ? $siteName : $siteName . ' Pvt. Ltd.') ?></strong> All Rights Reserved.
+                    </div>
+                    <div>
+                        <span class="text-secondary small">Authorized Cricket &amp; Sports Equipment Manufacturer (Pvt. Ltd.)</span>
+                    </div>
                 </div>
             </div>
         </div>

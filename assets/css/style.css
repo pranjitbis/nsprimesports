@@ -1299,7 +1299,7 @@ h1, h2, h3, h4, h5, h6 {
 .ns-footer {
     background-color: #040406;
     border-top: 2px solid rgba(229, 9, 20, 0.35);
-    padding: 60px 0 25px;
+    padding: 56px 0 0;
     margin-top: 60px;
     font-size: 14px;
     color: #a1a1aa;
@@ -1339,9 +1339,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .ns-footer-bottom {
+    background-color: #000000;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    margin-top: 40px;
-    padding-top: 20px;
+    padding: 18px 0;
     font-size: 13px;
 }
 
@@ -2626,8 +2626,15 @@ body.ns-storefront .ns-footer a:hover {
 }
 
 body.ns-storefront .ns-footer-bottom {
-    background-color: #030304 !important;
+    background-color: #000000 !important;
     border-top: 1px solid rgba(255, 255, 255, 0.10) !important;
+    padding: 18px 0 !important;
+}
+
+@media (min-width: 768px) {
+    .ns-footer-bottom-row {
+        padding-right: 175px;
+    }
 }
 
 /* Mobile Responsive Refinements */
