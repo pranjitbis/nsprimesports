@@ -889,7 +889,7 @@ require_once __DIR__ . '/includes/navbar.php';
                     <?php foreach ($related as $rel): ?>
                         <div class="col-md-3 col-sm-6">
                             <div class="ns-product-card">
-                                <a href="<?= base_url('product-details.php?id=' . $rel['id']) ?>" class="ns-product-img-wrapper" style="padding-top:80%;">
+                                <a href="<?= base_url('product-details.php?id=' . $rel['id']) ?>" class="ns-product-img-wrapper">
                                     <img src="<?= upload_url($rel['primary_image']) ?>" alt="<?= e($rel['name']) ?>" class="ns-product-img">
                                 </a>
                                 <div class="ns-product-body p-3">

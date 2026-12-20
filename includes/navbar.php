@@ -53,14 +53,14 @@ $activePage = basename($_SERVER['PHP_SELF']);
             </form>
 
             <!-- Right Side: Language Selector, Bag / Cart, User Profile or Login/Register, and Hamburger -->
-            <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 flex-shrink-0">
+            <div class="d-flex align-items-center gap-1 gap-sm-2 flex-shrink-0 ns-nav-actions">
                 <!-- Language Selector Dropdown -->
                 <div class="dropdown ns-lang-dropdown notranslate">
-                    <button class="btn btn-outline-ns btn-sm d-flex align-items-center gap-1 gap-md-2 py-1 px-2 py-md-2 px-md-3" type="button" id="nsLangDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Translate Website / भाषा बदलें">
-                        <i class="fas fa-language text-ns-red fs-6"></i>
+                    <button class="btn btn-outline-ns btn-sm d-inline-flex align-items-center justify-content-center gap-1 gap-md-2" type="button" id="nsLangDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Translate Website / भाषा बदलें">
+                        <i class="fas fa-language text-ns-red"></i>
                         <span id="nsCurrentLangText" class="d-none d-xl-inline fw-semibold small">English</span>
                         <span id="nsCurrentLangBadge" class="badge bg-secondary text-white fw-bold px-1 py-0 d-inline d-xl-none" style="font-size: 10px;">EN</span>
-                        <i class="fas fa-chevron-down text-secondary ms-1" style="font-size: 9px;"></i>
+                        <i class="fas fa-chevron-down text-secondary d-none d-sm-inline" style="font-size: 9px;"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end bg-ns-card border-ns-dark shadow-lg py-2 notranslate" aria-labelledby="nsLangDropdown" style="min-width: 210px;">
                         <li class="px-3 py-1 border-bottom border-ns-dark mb-1">
@@ -301,7 +301,7 @@ $activePage = basename($_SERVER['PHP_SELF']);
                 </a>
             </div>
 
-            <div class="ns-subnav-controls" id="nsSubnavControls">
+            <div class="ns-subnav-controls d-none d-sm-flex" id="nsSubnavControls">
                 <button type="button" class="ns-subnav-arrow" id="nsSubnavPrev" aria-label="Slide categories left">
                     <i class="fas fa-chevron-left"></i>
                 </button>
@@ -322,12 +322,13 @@ $activePage = basename($_SERVER['PHP_SELF']);
                 ?>
                 <div class="dropdown flex-shrink-0" id="nsMoreCategoriesWrap">
                     <button type="button"
-                            class="ns-subnav-link dropdown-toggle border-0 bg-transparent <?= $isDropdownCatActive ? 'active' : '' ?>"
+                            class="ns-subnav-link ns-more-cats-btn dropdown-toggle border-0 bg-transparent <?= $isDropdownCatActive ? 'active' : '' ?>"
                             id="nsMoreCategoriesBtn"
                             data-bs-toggle="dropdown"
                             aria-expanded="false">
                         <i class="fas fa-layer-group me-1"></i>
-                        <span>More Categories</span>
+                        <span class="d-none d-md-inline">More Categories</span>
+                        <span class="d-inline d-md-none">More</span>
                         <span class="badge bg-ns-red text-white ms-1" style="font-size: 10px;"><?= count($dropdownCategories) ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end bg-ns-card border-ns-dark shadow-lg py-2"

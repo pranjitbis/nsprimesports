@@ -2288,6 +2288,7 @@ body.ns-storefront .ns-product-card:hover {
 
 body.ns-storefront .ns-product-img-wrapper {
     background: #FFFFFF !important;
+    width: auto !important;
     margin: 10px 10px 0 10px;
     border-radius: 8px;
     height: 210px;
@@ -2638,13 +2639,69 @@ body.ns-storefront .ns-footer-bottom {
 }
 
 /* Mobile Responsive Refinements */
-@media (max-width: 587px) {
-    body.ns-storefront .ns-navbar .btn,
-    body.ns-storefront .ns-navbar .navbar-toggler,
-    body.ns-storefront .ns-cart-icon-wrapper {
-        min-height: 40px;
+@media (max-width: 767.98px) {
+    body.ns-storefront .ns-nav-actions {
+        gap: 6px !important;
     }
 
+    body.ns-storefront .ns-nav-actions #nsLangDropdown,
+    body.ns-storefront .ns-nav-actions .ns-cart-icon-wrapper,
+    body.ns-storefront .ns-nav-actions .ns-nav-auth-btn,
+    body.ns-storefront .ns-nav-actions .navbar-toggler {
+        height: 36px !important;
+        min-height: 36px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+        margin: 0 !important;
+    }
+
+    body.ns-storefront .ns-nav-actions .ns-cart-icon-wrapper,
+    body.ns-storefront .ns-nav-actions .navbar-toggler {
+        width: 36px !important;
+        padding: 0 !important;
+    }
+
+    body.ns-storefront .ns-nav-actions .ns-nav-auth-btn {
+        padding: 0 10px !important;
+    }
+
+    body.ns-storefront .ns-nav-actions #nsLangDropdown {
+        padding: 0 8px !important;
+    }
+
+    body.ns-storefront .ns-subnav-slider-wrap {
+        gap: 6px;
+    }
+
+    body.ns-storefront .ns-more-cats-btn {
+        padding: 7px 9px !important;
+        font-size: 12px !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+
+    body.ns-storefront .ns-gallery-main {
+        height: 320px !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    body.ns-storefront .ns-nav-actions .ns-nav-auth-btn {
+        width: 36px !important;
+        padding: 0 !important;
+    }
+
+    body.ns-storefront .ns-nav-actions .ns-nav-auth-btn i {
+        margin: 0 !important;
+    }
+
+    body.ns-storefront .ns-subnav-controls {
+        display: none !important;
+    }
+}
+
+@media (max-width: 587px) {
     body.ns-storefront .ns-product-img-wrapper {
         height: 185px;
         padding: 12px;
