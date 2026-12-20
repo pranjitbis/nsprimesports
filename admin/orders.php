@@ -24,8 +24,12 @@ if (!empty($search)) {
 }
 
 if (!empty($statusFilter)) {
-    $where[] = "o.order_status = :stat";
-    $params['stat'] = $statusFilter;
+    if ($statusFilter === 'pending') {
+        $where[] = "o.order_status IN ('placed', 'confirmed', 'processing', 'shipped', 'out_for_delivery')";
+    } else {
+        $where[] = "o.order_status = :stat";
+        $params['stat'] = $statusFilter;
+    }
 }
 
 if (!empty($paymentFilter)) {

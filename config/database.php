@@ -52,6 +52,9 @@ if (!class_exists('NsSqliteCompatPDO')) {
             // 5. RAND() -> RANDOM()
             $sql = preg_replace('/\bRAND\(\)/i', 'RANDOM()', $sql);
 
+            // 5b. MySQL GROUP_CONCAT(expr [ORDER BY ...] SEPARATOR 'x') -> SQLite GROUP_CONCAT(expr, 'x')
+            $sql = preg_replace('/GROUP_CONCAT\(\s*(.+?)(?:\s+ORDER\s+BY\s+[^)]+?)?\s+SEPARATOR\s+(\'(?:[^\']|\'\')*\')\s*\)/is', 'GROUP_CONCAT($1, $2)', $sql);
+
             // 6. INSERT ... ON DUPLICATE KEY UPDATE ... -> ON CONFLICT(...) DO UPDATE SET ...
             if (preg_match('/\bON\s+DUPLICATE\s+KEY\s+UPDATE\b/i', $sql)) {
                 $conflictMap = [

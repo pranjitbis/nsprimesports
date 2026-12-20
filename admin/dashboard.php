@@ -74,104 +74,137 @@ $topProdNames = json_encode(array_map(function($p) {
     return mb_strlen($n) > 22 ? mb_substr($n, 0, 20) . '...' : $n;
 }, $topProducts));
 $topProdSales = json_encode(array_column($topProducts, 'total_sold'));
+$curSymDash = trim(getSetting('currency_symbol', '₹')) ?: '₹';
+$curCodeDash = strtoupper(trim(getSetting('currency_code', 'INR')) ?: 'INR');
 ?>
+
+<style>
+.ns-dash-stat-link {
+    text-decoration: none;
+    display: block;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.ns-dash-stat-link:hover {
+    transform: translateY(-2px);
+}
+.ns-dash-stat-link:hover .ns-dash-stat-card {
+    border-color: rgba(229, 9, 20, 0.55) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+</style>
 
 <!-- 8 Analytics Stat Cards -->
 <div class="row g-3 mb-4">
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-success p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(25, 135, 84, 0.3);">
-                <i class="fas fa-indian-rupee-sign"></i>
+        <a href="<?= base_url('admin/reports.php') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-success p-3 fs-4 fw-bold d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(25, 135, 84, 0.3);">
+                    <?= e($curSymDash) ?>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Total Paid Revenue</span>
+                    <h4 class="text-white fw-black mb-0"><?= formatPrice($totalRevenue) ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Total Paid Revenue</span>
-                <h4 class="text-white fw-black mb-0"><?= formatPrice($totalRevenue) ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-ns-red p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(229, 9, 20, 0.3);">
-                <i class="fas fa-cart-shopping"></i>
+        <a href="<?= base_url('admin/orders.php') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-ns-red p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(229, 9, 20, 0.3);">
+                    <i class="fas fa-cart-shopping"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Total Orders</span>
+                    <h4 class="text-white fw-black mb-0"><?= $totalOrders ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Total Orders</span>
-                <h4 class="text-white fw-black mb-0"><?= $totalOrders ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-info p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(13, 202, 240, 0.3);">
-                <i class="fas fa-users"></i>
+        <a href="<?= base_url('admin/customers.php') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-info p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(13, 202, 240, 0.3);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Total Customers</span>
+                    <h4 class="text-white fw-black mb-0"><?= $totalCustomers ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Total Customers</span>
-                <h4 class="text-white fw-black mb-0"><?= $totalCustomers ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(255, 193, 7, 0.3);">
-                <i class="fas fa-cubes"></i>
+        <a href="<?= base_url('admin/products.php') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px; border: 1px solid rgba(255, 193, 7, 0.3);">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Live Equipment</span>
+                    <h4 class="text-white fw-black mb-0"><?= $totalProducts ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Live Equipment</span>
-                <h4 class="text-white fw-black mb-0"><?= $totalProducts ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                <i class="fas fa-hourglass-start"></i>
+        <a href="<?= base_url('admin/orders.php?status=pending') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-warning p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                    <i class="fas fa-hourglass-start"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Pending Delivery</span>
+                    <h4 class="text-white fw-black mb-0"><?= $pendingOrders ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Pending Delivery</span>
-                <h4 class="text-white fw-black mb-0"><?= $pendingOrders ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-success p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                <i class="fas fa-check-double"></i>
+        <a href="<?= base_url('admin/orders.php?status=delivered') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-success p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                    <i class="fas fa-check-double"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Delivered Orders</span>
+                    <h4 class="text-white fw-black mb-0"><?= $deliveredOrders ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Delivered Orders</span>
-                <h4 class="text-white fw-black mb-0"><?= $deliveredOrders ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-danger p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                <i class="fas fa-ban"></i>
+        <a href="<?= base_url('admin/orders.php?status=cancelled') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-danger p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                    <i class="fas fa-ban"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Cancelled Orders</span>
+                    <h4 class="text-white fw-black mb-0"><?= $cancelledOrders ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Cancelled Orders</span>
-                <h4 class="text-white fw-black mb-0"><?= $cancelledOrders ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 
     <div class="col-xl-3 col-sm-6">
-        <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3">
-            <div class="rounded-circle bg-dark text-light p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
-                <i class="fas fa-ticket text-ns-red"></i>
+        <a href="<?= base_url('admin/coupons.php') ?>" class="ns-dash-stat-link">
+            <div class="p-3 bg-ns-card border-ns-dark rounded-3 d-flex align-items-center gap-3 ns-dash-stat-card">
+                <div class="rounded-circle bg-dark text-light p-3 fs-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;">
+                    <i class="fas fa-ticket text-ns-red"></i>
+                </div>
+                <div>
+                    <span class="text-secondary small text-uppercase fw-bold">Coupons Redeemed</span>
+                    <h4 class="text-white fw-black mb-0"><?= $totalCouponUsage ?></h4>
+                </div>
             </div>
-            <div>
-                <span class="text-secondary small text-uppercase fw-bold">Coupons Redeemed</span>
-                <h4 class="text-white fw-black mb-0"><?= $totalCouponUsage ?></h4>
-            </div>
-        </div>
+        </a>
     </div>
 </div>
 
@@ -182,7 +215,7 @@ $topProdSales = json_encode(array_column($topProducts, 'total_sold'));
         <div class="bg-ns-card border-ns-dark rounded-3 p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="text-white fw-bold mb-0"><i class="fas fa-chart-area text-ns-red me-2"></i> Monthly Revenue Trend</h5>
-                <span class="small text-secondary">INR (₹)</span>
+                <span class="small text-secondary"><?= e($curCodeDash) ?> (<?= e($curSymDash) ?>)</span>
             </div>
             <div style="height: 280px;">
                 <canvas id="revenueChart"></canvas>
@@ -274,7 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: labels,
             datasets: [{
-                label: 'Paid Revenue (₹)',
+                label: 'Paid Revenue (<?= e($curSymDash) ?>)',
                 data: revData,
                 borderColor: '#E50914',
                 backgroundColor: 'rgba(229, 9, 20, 0.15)',
