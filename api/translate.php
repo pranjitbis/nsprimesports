@@ -42,7 +42,9 @@ foreach ($texts as $t) {
 $uniqueList = array_keys($uniqueTexts);
 
 // Load persistent file cache for this language
-$cacheDir = __DIR__ . '/../cache';
+$cacheDir = getenv('VERCEL')
+    ? (rtrim(sys_get_temp_dir(), '/\\') . '/ns_cache')
+    : (__DIR__ . '/../cache');
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }

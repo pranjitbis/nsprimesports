@@ -25,7 +25,9 @@ function buildWebsiteKnowledgeContext(?int $userId = null, ?int $ticketId = null
     $db = getDB();
     $base = (PHP_SAPI === 'cli') ? 'http://127.0.0.1:8088' : rtrim(base_url(), '/');
 
-    $cacheDir = __DIR__ . '/../cache';
+    $cacheDir = getenv('VERCEL')
+        ? (rtrim(sys_get_temp_dir(), '/\\') . '/ns_cache')
+        : (__DIR__ . '/../cache');
     if (!is_dir($cacheDir)) {
         @mkdir($cacheDir, 0755, true);
     }
