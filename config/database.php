@@ -142,14 +142,74 @@ function nsSqliteDateFormat(?string $dt, string $mysqlFmt): string {
 }
 
 /**
+ * Verify that a SQLite file exists, is non-empty and passes SQLite's quick_check.
+ */
+function nsIsSqliteFileUsable(string $path): bool {
+    if (!is_file($path) || (@filesize($path) === 0)) {
+        return false;
+    }
+
+    try {
+        $probe = new PDO('sqlite:' . $path, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+        $result = $probe->query('PRAGMA quick_check')->fetchColumn();
+        $probe = null;
+        return strtolower(trim((string)$result)) === 'ok';
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * Atomically seed the temp SQLite work file from the bundled demo database.
+ */
+function nsSeedSqliteWorkFile(string $seedPath, string $workPath): bool {
+    if (!is_file($seedPath)) {
+        return false;
+    }
+
+    $tmpPath = $workPath . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(4));
+    if (!@copy($seedPath, $tmpPath)) {
+        @unlink($tmpPath);
+        return false;
+    }
+
+    if (!nsIsSqliteFileUsable($tmpPath)) {
+        @unlink($tmpPath);
+        return false;
+    }
+
+    if (!@rename($tmpPath, $workPath)) {
+        @unlink($tmpPath);
+        return nsIsSqliteFileUsable($workPath);
+    }
+
+    return true;
+}
+
+/**
+ * Remove a corrupted work database and its SQLite journal sidecar files.
+ */
+function nsResetSqliteWorkFile(string $workPath): void {
+    foreach ([$workPath, $workPath . '-journal', $workPath . '-wal', $workPath . '-shm'] as $file) {
+        if (is_file($file)) {
+            @unlink($file);
+        }
+    }
+}
+
+/**
  * Open writable SQLite demo database (copied into temp dir for read-only serverless hosts like Vercel).
  */
 function nsOpenSqliteDemoPDO(): PDO {
     $seedPath = __DIR__ . '/demo.sqlite';
     $workPath = rtrim(sys_get_temp_dir(), '/\\') . '/ns_prime_demo_v1.sqlite';
 
-    if (!is_file($workPath) || (@filesize($workPath) === 0)) {
-        if (!@copy($seedPath, $workPath)) {
+    // Recover automatically from a partially copied/corrupted temp database
+    if (!nsIsSqliteFileUsable($workPath)) {
+        nsResetSqliteWorkFile($workPath);
+        if (!nsSeedSqliteWorkFile($seedPath, $workPath)) {
             $workPath = $seedPath;
         }
     }
