@@ -541,7 +541,7 @@ function sendSupportTicketEmail(
                 <strong>Your Reason / Message:</strong><br>" . nl2br(e($description)) . "
             </div>
         </div>
-        <p style='font-size:13px; color:#475569;'>For urgent assistance, reply directly to this email or call/WhatsApp us at <strong>+91 9899872515</strong> / <strong>+91 7678331905</strong> (Tue-Sun, 11:00 AM - 7:30 PM IST | Closed Monday) with Ticket ID <strong>" . e($ticketNumber) . "</strong>.</p>
+        <p style='font-size:13px; color:#475569;'>For urgent assistance, reply directly to this email or call/WhatsApp us at <strong>+91 8799793537</strong> / <strong>+91 7678331905</strong> (Tue-Sun, 11:00 AM - 7:30 PM IST | Closed Monday) with Ticket ID <strong>" . e($ticketNumber) . "</strong>.</p>
     ";
 
     $subject = "[Ticket {$ticketNumber}] {$category} - NS Prime Sports Support";

@@ -433,7 +433,7 @@ $loggedUserName  = $_SESSION['user_name'] ?? '';
             });
             typingEl.remove();
 
-            const reply = (data && (data.reply || data.message)) ? (data.reply || data.message) : 'We are experiencing a brief delay right now — please call or WhatsApp +91 9899872515 or +91 7678331905.';
+            const reply = (data && (data.reply || data.message)) ? (data.reply || data.message) : 'We are experiencing a brief delay right now — please call or WhatsApp +91 8799793537 or +91 7678331905.';
             appendMessage('model', reply, false);
 
             if (data && (data.ui_action === 'show_report_categories' || data.ui_action === 'show_ticket_upload')) {
@@ -450,7 +450,7 @@ $loggedUserName  = $_SESSION['user_name'] ?? '';
             }
         } catch (err) {
             typingEl.remove();
-            appendMessage('model', 'Connection error occurred. Please call or WhatsApp us directly at +91 9899872515 or +91 7678331905.', false);
+            appendMessage('model', 'Connection error occurred. Please call or WhatsApp us directly at +91 8799793537 or +91 7678331905.', false);
             syncSupportDomLanguage();
         } finally {
             input.disabled = false;

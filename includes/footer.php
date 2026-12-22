@@ -67,7 +67,7 @@ $footerCats = $db->query("SELECT name, slug FROM categories WHERE status = 'acti
                         </li>
                         <li class="d-flex align-items-center gap-2">
                             <i class="fas fa-phone-volume text-ns-red"></i>
-                            <span><?= e(getSetting('contact_phone', '+91 9899872515 | +91 7678331905')) ?></span>
+                            <span><?= e(getSetting('contact_phone', '+91 8799793537 | +91 7678331905')) ?></span>
                         </li>
                         <li class="d-flex align-items-center gap-2">
                             <i class="fas fa-envelope-open-text text-ns-red"></i>

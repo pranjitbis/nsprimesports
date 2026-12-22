@@ -58,7 +58,7 @@ if (!function_exists('buildOrganizationSchema')) {
     function buildOrganizationSchema(): array {
         $base = getSeoBaseUrl();
         $siteName = getSetting('site_name', 'NS Prime Sports');
-        $phone = getSetting('contact_phone', '+91 9899872515 | +91 7678331905');
+        $phone = getSetting('contact_phone', '+91 8799793537 | +91 7678331905');
         $email = getSetting('contact_email', 'support@nsprimesports.in');
         $logoUrl = getBrandLogoUrl();
 
@@ -238,7 +238,7 @@ if (!function_exists('regenerateSeoAssets')) {
         // 2. Build llms.txt (llmstxt.org standard)
         $siteName = getSetting('site_name', 'NS Prime Sports');
         $email = getSetting('contact_email', 'support@nsprimesports.in');
-        $phone = getSetting('contact_phone', '+91 9899872515');
+        $phone = getSetting('contact_phone', '+91 8799793537');
         $freeShip = getSetting('free_shipping_threshold', '1999');
 
         $llms = "# {$siteName}\n\n";
@@ -274,7 +274,7 @@ if (!function_exists('regenerateSeoAssets')) {
         $llms .= "## Contact & Location\n\n";
         $llms .= "- Founder: Sagar Gupta | Co-Founder: Neha Gupta\n";
         $llms .= "- Email: {$email}\n";
-        $llms .= "- Phone: +91 9899872515 | +91 7678331905\n";
+        $llms .= "- Phone: +91 8799793537 | +91 7678331905\n";
         $llms .= "- Location: F9/2, Near EWS Flats, Madhuban Bapudham, Govindpuram Opposite Cut, Matiyala, Ghaziabad, Uttar Pradesh 201002, India\n";
         $llms .= "- GSTIN: 09AIZPG1519P2ZF\n";
         $llms .= "- Service Area: Offline Retail/Wholesale (Ghaziabad) + Online Ordering Across India & International\n";

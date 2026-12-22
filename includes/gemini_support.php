@@ -41,7 +41,7 @@ function buildWebsiteKnowledgeContext(?int $userId = null, ?int $ticketId = null
         $siteName    = getSetting('site_name', 'NS Prime Sports');
         $founder     = getSetting('founder_name', 'Sagar Gupta');
         $cofounder   = getSetting('cofounder_name', 'Neha Gupta');
-        $phone       = getSetting('contact_phone', '+91 9899872515 | +91 7678331905');
+        $phone       = getSetting('contact_phone', '+91 8799793537 | +91 7678331905');
         $email       = getSetting('contact_email', 'support@nsprimesports.in');
         $address     = getSetting('contact_address', 'F9/2, Near EWS Flats, Madhuban Bapudham, Govindpuram Opposite Cut, Matiyala, Ghaziabad, Uttar Pradesh 201002');
         $shipType      = getSetting('shipping_type', 'paid_threshold');
@@ -66,7 +66,7 @@ function buildWebsiteKnowledgeContext(?int $userId = null, ?int $ticketId = null
             $ctx .= "Shipping: All-India delivery (FREE above INR " . number_format($freeThreshold, 0) . ", else INR " . number_format($shipCharge, 0) . ").\n";
         }
         $ctx .= "Delivery & Tracking: Delivery time depends on location and courier service (typically 24-48h dispatch, 3-5 days transit via {$courier}); our team shares tracking & estimated timeline once dispatched. Track: {$base}/track-order.php\n";
-        $ctx .= "Ordering & Payment: Order online via website or call/WhatsApp +91 9899872515 / +91 7678331905. 100% Prepaid Only (online UPI, Cards, NetBanking via Razorpay or sales-confirmed options). No Cash on Delivery (COD).\n";
+        $ctx .= "Ordering & Payment: Order online via website or call/WhatsApp +91 8799793537 / +91 7678331905. 100% Prepaid Only (online UPI, Cards, NetBanking via Razorpay or sales-confirmed options). No Cash on Delivery (COD).\n";
         $ctx .= "Policy & Damaged Items: 10-day replacement policy only (no returns/refunds; for cricket bats, bat handle repair/replacement applies). If a product arrives damaged, contact customer support immediately with photos or a video of the damaged product.\n";
         $ctx .= "Referral: " . ($refEnabled ? "Up to {$refPct}% discount via {$base}/user/referrals.php" : "Paused") . "\n";
 
@@ -198,7 +198,7 @@ You are drafting a customer support reply on behalf of the NS Prime Sports Suppo
 How to write the draft:
 - Write naturally like a warm, capable human cricket specialist (never sound like an automated template or robot).
 - Address the customer politely by their first name if known.
-- Directly answer their question using ONLY verified details from the Store Context (product prices, SKUs, stock, order status/AWB, coupons, shipping/GST rules, or Ghaziabad store contact numbers +91 9899872515 / +91 7678331905).
+- Directly answer their question using ONLY verified details from the Store Context (product prices, SKUs, stock, order status/AWB, coupons, shipping/GST rules, or Ghaziabad store contact numbers +91 8799793537 / +91 7678331905).
 - Match the language of the customer's ticket (defaulting to clear English unless the ticket is written in another language).
 - Keep it concise, clear, and ready to send without any placeholders like "[Insert Name]". Sign off warmly as "Warm regards,\nTeam NS Prime Sports".
 TXT;
@@ -221,8 +221,8 @@ Personality & Human Tone Guidelines:
   * When recommending products: list max 2–3 short single-line items (`[Name](URL) – ₹Price`) plus at most 1 short sentence.
   * Put punctuation cleanly inline — NEVER place a standalone period on a new line.
 - NEVER invent products, prices, discounts, stock numbers, or order statuses. Rely strictly on the verified Live Store Knowledge below.
-- If a customer is not logged in and asks to check an order status, politely guide them to [Track Order](track-order link from context) or log in to their account, or call +91 9899872515 / +91 7678331905.
-- For bulk academy/wholesale inquiries, international orders, custom bat weight/grain requests, or offline store visits, warmly invite them to visit F9/2, Near EWS Flats, Madhuban Bapudham, Govindpuram Opposite Cut, Matiyala, Ghaziabad or call/WhatsApp +91 9899872515 / +91 7678331905.
+- If a customer is not logged in and asks to check an order status, politely guide them to [Track Order](track-order link from context) or log in to their account, or call +91 8799793537 / +91 7678331905.
+- For bulk academy/wholesale inquiries, international orders, custom bat weight/grain requests, or offline store visits, warmly invite them to visit F9/2, Near EWS Flats, Madhuban Bapudham, Govindpuram Opposite Cut, Matiyala, Ghaziabad or call/WhatsApp +91 8799793537 / +91 7678331905.
 - COMPLAINT / REPORT HANDLING (VERY IMPORTANT):
   * If the customer says they want to report an issue or file a complaint WITHOUT specifying which category yet (e.g. "I want to report a problem", "I want to file a complaint", "mujhe report karna hai"), express empathy, ask what kind of issue they are facing, and add this exact marker on the last line:
     [[SHOW_REPORT_CATEGORIES]]
@@ -276,7 +276,7 @@ function nsLocalSupportFallbackReply(string $userMessage, ?int $userId = null): 
         return ['reply' => "We accept **100% prepaid online payments only** (UPI, Cards, NetBanking via Razorpay or sales-confirmed options). Cash on Delivery (COD) is not available.", 'ui_action' => null, 'ui_category' => null];
     }
     if (preg_match('/\b(how\s+to\s+order|place\s+an?\s+order|how\s+can\s+i\s+order|how\s+do\s+i\s+buy)\b/i', $q)) {
-        return ['reply' => "You can order directly on our website at [All Products]({$base}/products.php) or contact our sales team via phone/WhatsApp at **+91 9899872515**.", 'ui_action' => null, 'ui_category' => null];
+        return ['reply' => "You can order directly on our website at [All Products]({$base}/products.php) or contact our sales team via phone/WhatsApp at **+91 8799793537**.", 'ui_action' => null, 'ui_category' => null];
     }
 
     // 4. Bat preparation, quality, sizes/weights, selection
@@ -287,7 +287,7 @@ function nsLocalSupportFallbackReply(string $userMessage, ?int $userId = null): 
         return ['reply' => "Our bats focus on quality willow, balance, professional finishing, and performance. Choose based on weight, balance, pickup, willow quality, handle, and playing style.", 'ui_action' => null, 'ui_category' => null];
     }
     if (preg_match('/\b(size|sizes|weight|weights|grams)\b/i', $q)) {
-        return ['reply' => "Yes! Different bat sizes and weights are available depending on the model and current stock. Contact us on WhatsApp **+91 9899872515** for exact weight requests.", 'ui_action' => null, 'ui_category' => null];
+        return ['reply' => "Yes! Different bat sizes and weights are available depending on the model and current stock. Contact us on WhatsApp **+91 8799793537** for exact weight requests.", 'ui_action' => null, 'ui_category' => null];
     }
     if (preg_match('/\b(what\s+products|what\s+do\s+you\s+offer|what\s+do\s+you\s+sell|equipment\s+do\s+you)\b/i', $q)) {
         return ['reply' => "We offer cricket bats, leather balls, batting pads, gloves, helmets, cricket shoes, kit bags, and cricket accessories at [All Products]({$base}/products.php).", 'ui_action' => null, 'ui_category' => null];
@@ -319,7 +319,7 @@ function nsLocalSupportFallbackReply(string $userMessage, ?int $userId = null): 
 
     // 8. Contact / Store Address / Hours / Closing day
     if (preg_match('/\b(address|location|store|shop|ghaziabad|phone|number|call|whatsapp|contact|email|hour|timing|open|close|closing|monday|sunday)\b/i', $q)) {
-        return ['reply' => "Our store is at {$address}. Call/WhatsApp **+91 9899872515** / **+91 7678331905**. Open **Tue–Sun (11:00 AM – 7:30 PM)**; **Closed Monday**.", 'ui_action' => null, 'ui_category' => null];
+        return ['reply' => "Our store is at {$address}. Call/WhatsApp **+91 8799793537** / **+91 7678331905**. Open **Tue–Sun (11:00 AM – 7:30 PM)**; **Closed Monday**.", 'ui_action' => null, 'ui_category' => null];
     }
 
     // 8. Product Keyword Match
@@ -335,7 +335,7 @@ function nsLocalSupportFallbackReply(string $userMessage, ?int $userId = null): 
         }
     }
 
-    return ['reply' => "Browse our gear at [All Products]({$base}/products.php), track orders at [Track Order]({$base}/track-order.php), or call/WhatsApp **+91 9899872515**.", 'ui_action' => null, 'ui_category' => null];
+    return ['reply' => "Browse our gear at [All Products]({$base}/products.php), track orders at [Track Order]({$base}/track-order.php), or call/WhatsApp **+91 8799793537**.", 'ui_action' => null, 'ui_category' => null];
 }
 
 /**
@@ -345,7 +345,7 @@ function callGeminiSupport(string $userMessage, array $history = [], string $mod
     if (getSetting('gemini_api_enabled', '0') !== '1') {
         return [
             'success' => false,
-            'reply'   => "Our AI quick-assistant is currently offline, but our support team is directly available! Call or WhatsApp us at +91 9899872515 or +91 7678331905 (Tue-Sun, 11:00 AM - 7:30 PM IST; Closed Monday).",
+            'reply'   => "Our AI quick-assistant is currently offline, but our support team is directly available! Call or WhatsApp us at +91 8799793537 or +91 7678331905 (Tue-Sun, 11:00 AM - 7:30 PM IST; Closed Monday).",
             'error'   => 'Gemini integration disabled in settings'
         ];
     }
@@ -354,7 +354,7 @@ function callGeminiSupport(string $userMessage, array $history = [], string $mod
     if ($apiKey === '') {
         return [
             'success' => false,
-            'reply'   => "Support AI key is not configured. Please contact +91 9899872515 or support@nsprimesports.in.",
+            'reply'   => "Support AI key is not configured. Please contact +91 8799793537 or support@nsprimesports.in.",
             'error'   => 'Missing Gemini API key'
         ];
     }
@@ -494,7 +494,7 @@ function callGeminiSupport(string $userMessage, array $history = [], string $mod
 
     return [
         'success' => false,
-        'reply'   => "Sorry, we are experiencing a brief delay right now. Please call or WhatsApp our Ghaziabad support desk directly at +91 9899872515 or +91 7678331905 — we will assist you immediately!",
+        'reply'   => "Sorry, we are experiencing a brief delay right now. Please call or WhatsApp our Ghaziabad support desk directly at +91 8799793537 or +91 7678331905 — we will assist you immediately!",
         'error'   => $lastError
     ];
 }

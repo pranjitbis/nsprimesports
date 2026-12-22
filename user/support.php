@@ -188,7 +188,7 @@ $tickets = $stmtAll->fetchAll();
                             <div>
                                 <h5 class="text-white fw-bold mb-1">Need Quick Gear, Order, or Wholesale Help?</h5>
                                 <p class="text-secondary small mb-0">
-                                    Ask Kabir (our website-trained NS Prime Support Assistant) for instant human-like answers on willow selection, pricing, coupons, or your live order status — or reach our Ghaziabad desk at <span class="text-white fw-semibold">+91 9899872515 | +91 7678331905</span>.
+                                    Ask Kabir (our website-trained NS Prime Support Assistant) for instant human-like answers on willow selection, pricing, coupons, or your live order status — or reach our Ghaziabad desk at <span class="text-white fw-semibold">+91 8799793537 | +91 7678331905</span>.
                                 </p>
                             </div>
                         </div>

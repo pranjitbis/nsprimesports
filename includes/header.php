@@ -133,7 +133,7 @@ $user = getLoggedInUser();
                 <span><?= $topShipText ?><?php if ($topActiveCoupon): ?> | Use code <strong class="text-white notranslate"><?= e($topActiveCoupon['code']) ?></strong><?php endif; ?></span>
             </div>
             <div class="d-flex align-items-center gap-3">
-                <span><i class="fas fa-phone text-ns-red me-1"></i> <?= e(getSetting('contact_phone', '+91 9899872515 | +91 7678331905')) ?></span>
+                <span><i class="fas fa-phone text-ns-red me-1"></i> <?= e(getSetting('contact_phone', '+91 8799793537 | +91 7678331905')) ?></span>
                 <span class="text-secondary">|</span>
                 <a href="<?= base_url('track-order.php') ?>" class="text-decoration-none text-light small"><i class="fas fa-location-dot text-ns-red me-1"></i> Track Order</a>
             </div>

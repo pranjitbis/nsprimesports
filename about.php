@@ -17,7 +17,7 @@ $aboutFaqs = [
     ],
     [
         'q' => 'How can cricket clubs or players contact NS Prime Sports?',
-        'a' => 'You can reach Founder Sagar Gupta & Co-Founder Neha Gupta\'s support team Tuesday to Sunday (11:00 AM - 7:30 PM IST; Closed Monday) at +91 9899872515, +91 7678331905, or via our 24/7 AI Support Assistant and Contact Us page.'
+        'a' => 'You can reach Founder Sagar Gupta & Co-Founder Neha Gupta\'s support team Tuesday to Sunday (11:00 AM - 7:30 PM IST; Closed Monday) at +91 8799793537, +91 7678331905, or via our 24/7 AI Support Assistant and Contact Us page.'
     ]
 ];
 $seoBase = getSeoBaseUrl();
@@ -138,7 +138,7 @@ require_once __DIR__ . '/includes/navbar.php';
                 <div class="col-md-4">
                     <div class="fw-bold text-white mb-1">Official Helplines &amp; Leadership</div>
                     <div>Founder: <span class="text-white">Sagar Gupta</span> &bull; Co-Founder: <span class="text-white">Neha Gupta</span></div>
-                    <div>+91 9899872515 | +91 7678331905</div>
+                    <div>+91 8799793537 | +91 7678331905</div>
                     <div><?= e(getSetting('contact_email', 'support@nsprimesports.in')) ?></div>
                 </div>
                 <div class="col-md-4">

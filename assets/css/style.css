@@ -13,7 +13,20 @@
  * Text High Contrast:    #ffffff
  * Text Muted / Secondary: #a1a1aa
  */
-
+/* Mobile Drawer Scroll */
+.ns-mobile-drawer-inner {
+    max-height: calc(100vh - 120px);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(220, 38, 38, 0.6) transparent;
+}
+.ns-mobile-drawer-inner::-webkit-scrollbar { width: 6px; }
+.ns-mobile-drawer-inner::-webkit-scrollbar-track { background: transparent; }
+.ns-mobile-drawer-inner::-webkit-scrollbar-thumb { background: rgba(220, 38, 38, 0.6); border-radius: 3px; }
 :root {
     --ns-primary: #090909;
     --ns-secondary: #E50914;

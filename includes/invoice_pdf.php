@@ -137,7 +137,7 @@ function generateOrderInvoicePdfData(int $orderId): array {
     $pdf->Cell(80, 6, 'NS Prime Sports', 0, 1, 'L');
     $pdf->SetFont('Arial', '', 7.5);
     $pdf->SetTextColor(70, 70, 70);
-    $pdf->MultiCell(75, 3.8, "F9/2, EWS FLATS, MADHUBAN BAPUDHAM,\nGOVINDPURAM OPOSSITE, CUT,\nMatiyala, Ghaziabad, Uttar Pradesh 201002\nGSTIN: 09AIZPG1519P2ZF\nPhone: 9899872515 | 7678331905", 0, 'L');
+    $pdf->MultiCell(75, 3.8, "F9/2, EWS FLATS, MADHUBAN BAPUDHAM,\nGOVINDPURAM OPOSSITE, CUT,\nMatiyala, Ghaziabad, Uttar Pradesh 201002\nGSTIN: 09AIZPG1519P2ZF\nPhone: 8799793537 | 7678331905", 0, 'L');
 
     // Invoice Meta (Right)
     $pdf->SetXY(125, 12);

@@ -377,7 +377,7 @@ if (isset($_GET['format']) && $_GET['format'] === 'pdf') {
                         GOVINDPURAM OPOSSITE, CUT,<br>
                         Matiyala, Ghaziabad, Uttar Pradesh 201002<br>
                         <strong>GSTIN:</strong> 09AIZPG1519P2ZF<br>
-                        <strong>Phone:</strong> 9899872515 | 7678331905
+                        <strong>Phone:</strong> 8799793537 | 7678331905
                     </div>
                 </div>
 

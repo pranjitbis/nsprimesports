@@ -6,7 +6,7 @@ $pageTitle = "Contact Us";
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/auth.php';
 
-$metaDescription = "Contact NS Prime Sports support for cricket bat inquiries, academy orders, or shipment help. Ghaziabad UP office, phone +91 9899872515, and online inquiry form.";
+$metaDescription = "Contact NS Prime Sports support for cricket bat inquiries, academy orders, or shipment help. Ghaziabad UP office, phone +91 8799793537, and online inquiry form.";
 $seoBase = getSeoBaseUrl();
 $jsonLdBlocks = [
     [
@@ -108,7 +108,7 @@ require_once __DIR__ . '/includes/navbar.php';
                             <div class="ns-feature-icon"><i class="fas fa-phone-volume"></i></div>
                             <div>
                                 <div class="text-white fw-bold small mb-1">Phone &amp; WhatsApp Support</div>
-                                <div class="text-secondary small"><?= e(getSetting('contact_phone', '+91 9899872515 | +91 7678331905')) ?></div>
+                                <div class="text-secondary small"><?= e(getSetting('contact_phone', '+91 8799793537 | +91 7678331905')) ?></div>
                                 <div class="text-secondary x-small mt-1">Domestic &amp; International Wholesale / Custom Bat Inquiries</div>
                             </div>
                         </div>

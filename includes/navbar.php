@@ -182,81 +182,110 @@ $activePage = basename($_SERVER['PHP_SELF']);
         </div>
     </div>
 
-    <!-- Mobile-Only Drawer (Strictly Hidden on Desktop with d-lg-none) -->
-    <div class="collapse d-lg-none w-100 px-3 pt-2 pb-3 border-top border-ns-dark mt-1" id="nsMobileCollapsible">
-        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-ns-dark">
-            <span class="text-secondary small fw-bold text-uppercase"><i class="fas fa-compass text-ns-red me-1"></i> Navigation Menu</span>
-            <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 d-inline-flex align-items-center gap-1" id="nsMobileDrawerCloseBtn" data-bs-toggle="collapse" data-bs-target="#nsMobileCollapsible" aria-label="Close Menu">
-                <i class="fas fa-xmark text-ns-red"></i> <span class="small">Close</span>
-            </button>
-        </div>
+    <!-- ================= MOBILE-ONLY DRAWER (RESTRUCTURED + SCROLL) ================= -->
+    <div class="collapse d-lg-none w-100 border-top border-ns-dark mt-1" id="nsMobileCollapsible">
+        <div class="ns-mobile-drawer-inner px-3 pt-2 pb-3">
 
-        <ul class="list-unstyled d-flex flex-column gap-1 mb-3">
-            <li>
-                <a class="nav-link py-2 <?= $activePage === 'index.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url() ?>">
-                    <i class="fas fa-house text-ns-red me-2"></i> Home
-                </a>
-            </li>
-            <li>
-                <a class="nav-link py-2 <?= $activePage === 'products.php' && empty($currentCat) ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('products.php') ?>">
-                    <i class="fas fa-boxes-stacked text-ns-red me-2"></i> All Products
-                </a>
-            </li>
-            <li>
-                <a class="nav-link py-2 text-light" href="<?= base_url('products.php?sort=popular') ?>">
-                    <i class="fas fa-fire text-ns-red me-2"></i> Best Sellers
-                </a>
-            </li>
-            <li>
-                <a class="nav-link py-2 <?= $activePage === 'track-order.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('track-order.php') ?>">
-                    <i class="fas fa-truck-fast text-ns-red me-2"></i> Track Order
-                </a>
-            </li>
-            <li>
-                <a class="nav-link py-2 <?= $activePage === 'about.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('about.php') ?>">
-                    <i class="fas fa-shield-halved text-ns-red me-2"></i> About Us
-                </a>
-            </li>
-            <li>
-                <a class="nav-link py-2 <?= $activePage === 'contact.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('contact.php') ?>">
-                    <i class="fas fa-headset text-ns-red me-2"></i> Contact Us
-                </a>
-            </li>
-            <li>
-                <a class="nav-link py-2 <?= $activePage === 'privacy.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('privacy.php') ?>">
-                    <i class="fas fa-user-shield text-ns-red me-2"></i> Privacy Policy
-                </a>
-            </li>
-        </ul>
-
-        <!-- Mobile Language Selector -->
-        <div class="border-top border-ns-dark pt-2 mb-2 notranslate">
-            <span class="text-secondary small fw-bold text-uppercase d-block mb-2">
-                <i class="fas fa-language text-ns-red me-1"></i> Choose Language / भाषा
-            </span>
-            <div class="d-flex flex-wrap gap-2 ps-1">
-                <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="en" onclick="changeAppLanguage('en', 'English')"><span class="badge bg-secondary-subtle border border-secondary text-light px-1 py-0 me-1" style="font-size: 9px;">EN</span> English</button>
-                <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="hi" onclick="changeAppLanguage('hi', 'हिन्दी')"><span class="badge bg-danger text-white px-1 py-0 me-1" style="font-size: 9px;">HI</span> हिन्दी</button>
-                <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="mr" onclick="changeAppLanguage('mr', 'मराठी')"><span class="badge bg-warning text-dark px-1 py-0 me-1" style="font-size: 9px;">MR</span> मराठी</button>
-                <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="ta" onclick="changeAppLanguage('ta', 'தமிழ்')"><span class="badge bg-info text-dark px-1 py-0 me-1" style="font-size: 9px;">TA</span> தமிழ்</button>
-                <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="te" onclick="changeAppLanguage('te', 'తెలుగు')"><span class="badge bg-success text-white px-1 py-0 me-1" style="font-size: 9px;">TE</span> తెలుగు</button>
-                <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="pa" onclick="changeAppLanguage('pa', 'ਪੰਜਾਬੀ')"><span class="badge bg-primary text-white px-1 py-0 me-1" style="font-size: 9px;">PA</span> ਪੰਜਾਬੀ</button>
+            <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-ns-dark">
+                <span class="text-secondary small fw-bold text-uppercase"><i class="fas fa-compass text-ns-red me-1"></i> Menu</span>
+               
             </div>
-        </div>
 
-        <!-- Mobile Categories Accordion -->
-        <div class="border-top border-ns-dark pt-2 mb-2">
-            <span class="text-secondary small fw-bold text-uppercase d-block mb-2">
-                <i class="fas fa-layer-group text-ns-red me-1"></i> Browse Categories
-            </span>
-            <div class="d-flex flex-column gap-1 ps-2">
-                <?php foreach ($allNavCats as $mCat): ?>
-                    <a href="<?= base_url('products.php?category=' . urlencode($mCat['slug'])) ?>" 
-                       class="text-decoration-none py-1 small <?= $currentCat === $mCat['slug'] ? 'text-ns-red fw-bold' : 'text-secondary' ?>">
-                        <i class="<?= e($mCat['icon'] ?: 'fas fa-shield-halved') ?> me-2 text-ns-red"></i> <?= e($mCat['name']) ?>
-                    </a>
-                <?php endforeach; ?>
+            <!-- 1. NAVIGATION LINKS (Primary Pages) -->
+            <div class="mb-3">
+                <span class="text-secondary small fw-bold text-uppercase d-block mb-2">
+                    <i class="fas fa-bars text-ns-red me-1"></i> Navigation
+                </span>
+                <ul class="list-unstyled d-flex flex-column gap-1 ps-1 mb-0">
+                    <li>
+                        <a class="nav-link py-2 <?= $activePage === 'index.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url() ?>">
+                            <i class="fas fa-house text-ns-red me-2"></i> Home
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link py-2 <?= $activePage === 'products.php' && empty($currentCat) ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('products.php') ?>">
+                            <i class="fas fa-boxes-stacked text-ns-red me-2"></i> All Products
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link py-2 text-light" href="<?= base_url('products.php?sort=popular') ?>">
+                            <i class="fas fa-fire text-ns-red me-2"></i> Best Sellers
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link py-2 <?= $activePage === 'track-order.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('track-order.php') ?>">
+                            <i class="fas fa-truck-fast text-ns-red me-2"></i> Track Order
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link py-2 <?= $activePage === 'about.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('about.php') ?>">
+                            <i class="fas fa-shield-halved text-ns-red me-2"></i> About Us
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link py-2 <?= $activePage === 'contact.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('contact.php') ?>">
+                            <i class="fas fa-headset text-ns-red me-2"></i> Contact Us
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link py-2 <?= $activePage === 'privacy.php' ? 'active text-ns-red fw-bold' : 'text-light' ?>" href="<?= base_url('privacy.php') ?>">
+                            <i class="fas fa-user-shield text-ns-red me-2"></i> Privacy Policy
+                        </a>
+                    </li>
+                </ul>
             </div>
+
+            <!-- 2. CATEGORIES ACCORDION (Collapsible) -->
+            <div class="border-top border-ns-dark pt-2 mb-3">
+                <span class="text-secondary small fw-bold text-uppercase d-block mb-2">
+                    <i class="fas fa-layer-group text-ns-red me-1"></i> Categories
+                </span>
+
+                <div class="accordion accordion-flush" id="nsMobileCategoryAccordion">
+                    <div class="accordion-item bg-transparent border-0">
+                        <h2 class="accordion-header" id="nsCatAccordionHeading">
+                            <button class="accordion-button collapsed bg-ns-card text-white border border-ns-dark rounded px-3 py-2 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#nsCatAccordionBody" aria-expanded="false" aria-controls="nsCatAccordionBody">
+                                <i class="fas fa-layer-group text-ns-red me-2"></i>
+                                <span class="fw-semibold small">Browse All Categories</span>
+                                <span class="badge bg-ns-red text-white ms-2" style="font-size: 10px;"><?= count($allNavCats) ?></span>
+                            </button>
+                        </h2>
+                        <div id="nsCatAccordionBody" class="accordion-collapse collapse" aria-labelledby="nsCatAccordionHeading" data-bs-parent="#nsMobileCategoryAccordion">
+                            <div class="accordion-body px-2 py-2">
+                                <div class="d-flex flex-column gap-1">
+                                    <?php foreach ($allNavCats as $mCat): ?>
+                                        <a href="<?= base_url('products.php?category=' . urlencode($mCat['slug'])) ?>"
+                                           class="d-flex align-items-center justify-content-between text-decoration-none py-2 px-2 rounded <?= $currentCat === $mCat['slug'] ? 'bg-ns-red text-white fw-bold' : 'text-light' ?>"
+                                           style="transition: background 0.15s;">
+                                            <span class="d-flex align-items-center gap-2">
+                                                <i class="<?= e($mCat['icon'] ?: 'fas fa-shield-halved') ?> <?= $currentCat === $mCat['slug'] ? 'text-white' : 'text-ns-red' ?>"></i>
+                                                <span class="small"><?= e($mCat['name']) ?></span>
+                                            </span>
+                                            <i class="fas fa-chevron-right small <?= $currentCat === $mCat['slug'] ? 'text-white' : 'text-secondary' ?>" style="font-size: 10px;"></i>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. MOBILE LANGUAGE SELECTOR -->
+            <div class="border-top border-ns-dark pt-2 mb-2 notranslate">
+                <span class="text-secondary small fw-bold text-uppercase d-block mb-2">
+                    <i class="fas fa-language text-ns-red me-1"></i> Choose Language / भाषा
+                </span>
+                <div class="d-flex flex-wrap gap-2 ps-1">
+                    <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="en" onclick="changeAppLanguage('en', 'English')"><span class="badge bg-secondary-subtle border border-secondary text-light px-1 py-0 me-1" style="font-size: 9px;">EN</span> English</button>
+                    <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="hi" onclick="changeAppLanguage('hi', 'हिन्दी')"><span class="badge bg-danger text-white px-1 py-0 me-1" style="font-size: 9px;">HI</span> हिन्दी</button>
+                    <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="mr" onclick="changeAppLanguage('mr', 'मराठी')"><span class="badge bg-warning text-dark px-1 py-0 me-1" style="font-size: 9px;">MR</span> मराठी</button>
+                    <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="ta" onclick="changeAppLanguage('ta', 'தமிழ்')"><span class="badge bg-info text-dark px-1 py-0 me-1" style="font-size: 9px;">TA</span> தமிழ்</button>
+                    <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="te" onclick="changeAppLanguage('te', 'తెలుగు')"><span class="badge bg-success text-white px-1 py-0 me-1" style="font-size: 9px;">TE</span> తెలుగు</button>
+                    <button type="button" class="btn btn-sm btn-outline-ns px-2 py-1 ns-mob-lang-btn notranslate" data-lang="pa" onclick="changeAppLanguage('pa', 'ਪੰਜਾਬੀ')"><span class="badge bg-primary text-white px-1 py-0 me-1" style="font-size: 9px;">PA</span> ਪੰਜਾਬੀ</button>
+                </div>
+            </div>
+
         </div>
     </div>
 </nav>

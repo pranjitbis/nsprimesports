@@ -38,7 +38,7 @@ $homeFaqs = [
     ],
     [
         'q' => 'Q8. How can I place an order?',
-        'a' => 'You can order directly through our website or contact our sales team via phone or WhatsApp (+91 9899872515 / +91 7678331905).'
+        'a' => 'You can order directly through our website or contact our sales team via phone or WhatsApp (+91 8799793537 / +91 7678331905).'
     ],
     [
         'q' => 'Q9. Do you offer Cash on Delivery (COD)?',
@@ -66,7 +66,7 @@ $homeFaqs = [
     ],
     [
         'q' => 'Q15. How can I contact NS PRIME SPORTS?',
-        'a' => 'You can contact our team for product details, orders and support via phone/WhatsApp at +91 9899872515 / +91 7678331905 or email support@nsprimesports.in (Open Tue–Sun, 11:00 AM – 7:30 PM; Closed Monday).'
+        'a' => 'You can contact our team for product details, orders and support via phone/WhatsApp at +91 8799793537 / +91 7678331905 or email support@nsprimesports.in (Open Tue–Sun, 11:00 AM – 7:30 PM; Closed Monday).'
     ]
 ];
 
@@ -364,7 +364,7 @@ $recentReviews = $reviewsStmt->fetchAll();
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-3 border-top border-ns-dark">
                         <div>
                             <div class="x-small text-secondary text-uppercase fw-bold">For Bulk / Custom Bat Queries</div>
-                            <div class="fs-5 fw-bold text-ns-red"><i class="fas fa-phone me-1"></i> +91 9899872515 | +91 7678331905</div>
+                            <div class="fs-5 fw-bold text-ns-red"><i class="fas fa-phone me-1"></i> +91 8799793537 | +91 7678331905</div>
                         </div>
                         <a href="<?= base_url('about.php') ?>" class="btn btn-ns-red px-4">
                             Know Us Better <i class="fas fa-arrow-right ms-2"></i>

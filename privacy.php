@@ -82,7 +82,7 @@ require_once __DIR__ . '/includes/navbar.php';
                     <div class="p-3 bg-dark border border-ns-dark rounded-3 small">
                         <strong class="text-white d-block mb-1">Privacy &amp; Grievance Contact:</strong>
                         <div>NS Prime Sports (Founder: Sagar Gupta &bull; Co-Founder: Neha Gupta) &bull; F9/2, Near EWS Flats, Madhuban Bapudham, Govindpuram Opposite Cut, Matiyala, Ghaziabad, Uttar Pradesh 201002</div>
-                        <div>Email: <span class="text-light"><?= e(getSetting('contact_email', 'support@nsprimesports.in')) ?></span> &bull; Phone: <span class="text-light">+91 9899872515 | +91 7678331905</span></div>
+                        <div>Email: <span class="text-light"><?= e(getSetting('contact_email', 'support@nsprimesports.in')) ?></span> &bull; Phone: <span class="text-light">+91 8799793537 | +91 7678331905</span></div>
                     </div>
                 </section>
             </div>

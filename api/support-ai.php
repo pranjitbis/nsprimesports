@@ -61,7 +61,7 @@ try {
     if (count($bucket) >= 30) {
         nsSupportJsonExit([
             'success' => false,
-            'reply'   => 'You have sent many messages in a short time. Please wait a moment or call us at +91 9899872515 / +91 7678331905.'
+            'reply'   => 'You have sent many messages in a short time. Please wait a moment or call us at +91 8799793537 / +91 7678331905.'
         ], 429);
     }
     $bucket[] = $now;
@@ -220,7 +220,7 @@ try {
             . "**Ticket ID:** `{$tckNumber}`\n"
             . ($emailSent ? "**Email Sent:** Confirmation has been sent from `support@nsprimesports.in` to `{$ticketEmail}`." : "**Email:** `{$ticketEmail}` has been linked to this ticket.")
             . ($attachmentPath ? "\n**Screenshot:** Successfully attached & shared with our support team." : "")
-            . "\n\nOur Ghaziabad support team (Sagar & Neha's desk) is reviewing your request on priority. For urgent assistance, call or WhatsApp **+91 9899872515** / **+91 7678331905** and quote `{$tckNumber}`.";
+            . "\n\nOur Ghaziabad support team (Sagar & Neha's desk) is reviewing your request on priority. For urgent assistance, call or WhatsApp **+91 8799793537** / **+91 7678331905** and quote `{$tckNumber}`.";
 
         // Re-open session briefly to save chat history cleanly
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -277,7 +277,7 @@ try {
     error_log('NS Support AI Endpoint Error: ' . $e->getMessage());
     nsSupportJsonExit([
         'success' => false,
-        'reply'   => 'A temporary server issue occurred. Please call or WhatsApp +91 9899872515 or +91 7678331905 for immediate assistance.',
+        'reply'   => 'A temporary server issue occurred. Please call or WhatsApp +91 8799793537 or +91 7678331905 for immediate assistance.',
         'message' => 'Support endpoint error. Please try again.'
     ], 500);
 }
