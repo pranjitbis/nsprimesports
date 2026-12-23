@@ -3,7 +3,10 @@
  * NS Prime Sports - Super Admin Categories Management
  */
 $pageTitle = "Category Management";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 
@@ -48,6 +51,7 @@ $categories = $db->query("
     GROUP BY c.id
     ORDER BY c.display_order ASC, c.id DESC
 ")->fetchAll();
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">

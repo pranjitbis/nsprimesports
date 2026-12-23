@@ -3,13 +3,19 @@
  * NS Prime Sports - Super Admin Add Banner
  */
 $pageTitle = "Add Hero Banner";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    $overflowErr = detectPostSizeOverflow();
+    if ($overflowErr !== null) {
+        $error = $overflowErr;
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
         $title = trim($_POST['title'] ?? '');
@@ -17,9 +23,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $btnText = trim($_POST['btn_text'] ?? 'Shop Now');
         $btnLink = trim($_POST['btn_link'] ?? 'products.php');
         $displayOrder = (int)($_POST['display_order'] ?? 0);
-        $status = $_POST['status'] ?? 'active';
+        $status = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 
-        if (empty($title) || empty($_FILES['image']['name'])) {
+        if (empty($title) || (empty($_FILES['image']['name']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE)) {
             $error = 'Please provide banner headline title and upload an image.';
         } else {
             $up = uploadFile($_FILES['image'], 'banners');
@@ -42,11 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header("Location: " . base_url('admin/banners.php'));
                 exit;
             } else {
-                $error = 'Banner upload error: ' . $up['error'];
+                $error = 'Banner upload error: ' . ($up['error'] ?? 'Failed to upload banner image.');
             }
         }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">
@@ -68,34 +76,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label text-secondary small fw-bold">Banner Headline Title *</label>
-                <input type="text" name="title" class="form-control form-control-ns" placeholder="e.g. DOMINATE THE 22 YARDS" required>
+                <input type="text" name="title" class="form-control form-control-ns" placeholder="e.g. DOMINATE THE 22 YARDS" value="<?= e($_POST['title'] ?? '') ?>" required>
             </div>
             <div class="col-md-6">
                 <label class="form-label text-secondary small fw-bold">Subtitle / Subtext</label>
-                <input type="text" name="subtitle" class="form-control form-control-ns" placeholder="e.g. Master-crafted Grade 1+ English Willow clefts">
+                <input type="text" name="subtitle" class="form-control form-control-ns" placeholder="e.g. Master-crafted Grade 1+ English Willow clefts" value="<?= e($_POST['subtitle'] ?? '') ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label text-secondary small fw-bold">CTA Button Label</label>
-                <input type="text" name="btn_text" class="form-control form-control-ns" value="Shop Now">
+                <input type="text" name="btn_text" class="form-control form-control-ns" value="<?= e($_POST['btn_text'] ?? 'Shop Now') ?>">
             </div>
             <div class="col-md-4">
                 <label class="form-label text-secondary small fw-bold">Destination URL / Page</label>
-                <input type="text" name="btn_link" class="form-control form-control-ns" value="products.php">
+                <input type="text" name="btn_link" class="form-control form-control-ns" value="<?= e($_POST['btn_link'] ?? 'products.php') ?>">
             </div>
             <div class="col-md-2">
                 <label class="form-label text-secondary small fw-bold">Display Order</label>
-                <input type="number" name="display_order" class="form-control form-control-ns" value="0">
+                <input type="number" name="display_order" class="form-control form-control-ns" value="<?= e((string)($_POST['display_order'] ?? '0')) ?>">
             </div>
             <div class="col-md-2">
                 <label class="form-label text-secondary small fw-bold">Status</label>
                 <select name="status" class="form-select form-select-ns">
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
+                    <option value="active" <?= ($_POST['status'] ?? 'active') === 'active' ? 'selected' : '' ?>>Active</option>
+                    <option value="inactive" <?= ($_POST['status'] ?? 'active') === 'inactive' ? 'selected' : '' ?>>Inactive</option>
                 </select>
             </div>
             <div class="col-12">
-                <label class="form-label text-secondary small fw-bold">Hero Banner Image (Recommended 1400x520px) *</label>
-                <input type="file" name="image" class="form-control form-control-ns" accept="image/*" required>
+                <label class="form-label text-secondary small fw-bold">Hero Banner Image (Recommended 1400x520px, max 15MB) *</label>
+                <input type="file" name="image" class="form-control form-control-ns" accept="image/*" required onchange="if(this.files&&this.files[0]){var r=new FileReader();r.onload=function(e){var img=document.getElementById('bannerNewPreview');img.src=e.target.result;img.classList.remove('d-none');};r.readAsDataURL(this.files[0]);}">
+                <div class="mt-2">
+                    <img id="bannerNewPreview" src="" alt="Selected Banner Preview" class="rounded border border-secondary d-none" style="height: 90px; max-width: 250px; object-fit: cover;">
+                </div>
             </div>
         </div>
 

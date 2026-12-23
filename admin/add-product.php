@@ -3,9 +3,12 @@
  * NS Prime Sports - Add New Product
  */
 $pageTitle = "Add New Product";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/email.php';
 require_once __DIR__ . '/includes/product_pricing_fields.php';
+
+requireAdminLogin();
 
 $db = getDB();
 $error = '';
@@ -13,7 +16,10 @@ $error = '';
 $categories = $db->query("SELECT id, name FROM categories WHERE status = 'active' ORDER BY name ASC")->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    $overflowErr = detectPostSizeOverflow();
+    if ($overflowErr !== null) {
+        $error = $overflowErr;
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
         $name = trim($_POST['name'] ?? '');
@@ -26,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $referralDiscountPct = ($rawRefPct === '') ? null : max(0.0, min(100.0, (float)$rawRefPct));
         $stockQuantity = (int)($_POST['stock_quantity'] ?? 0);
         $featured = !empty($_POST['featured']) ? 1 : 0;
-        $status = $_POST['status'] ?? 'active';
+        $status = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
         $shortDesc = trim($_POST['short_description'] ?? '');
         $description = trim($_POST['description'] ?? '');
 
@@ -47,18 +53,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $sku = 'NSP-' . strtoupper(substr($slugBase, 0, 4)) . '-' . rand(100, 999);
             }
 
+            $uploadedFilesToRollback = [];
+
             // Primary Image Upload
             $primaryImage = null;
-            if (!empty($_FILES['primary_image']['name'])) {
+            $hasPrimary = !empty($_FILES['primary_image']['name']) || (isset($_FILES['primary_image']['error']) && $_FILES['primary_image']['error'] !== UPLOAD_ERR_NO_FILE);
+            if ($hasPrimary) {
                 $up = uploadFile($_FILES['primary_image'], 'products');
                 if ($up['success']) {
                     $primaryImage = $up['relative_path'];
+                    if (str_starts_with($primaryImage, 'uploads/')) {
+                        $uploadedFilesToRollback[] = __DIR__ . '/../' . $primaryImage;
+                    }
                 } else {
-                    $error = 'Primary Image Error: ' . $up['error'];
+                    $error = 'Primary Image Error: ' . ($up['error'] ?? 'Upload failed.');
                 }
             }
 
-            if (!$error) {
+            // Gallery Images Upload (validate & upload before DB insert so failed uploads never leave partial product)
+            $galleryPaths = [];
+            if (!$error && !empty($_FILES['gallery_images']['name']) && is_array($_FILES['gallery_images']['name'])) {
+                $totalFiles = count($_FILES['gallery_images']['name']);
+                for ($i = 0; $i < $totalFiles; $i++) {
+                    $errCode = $_FILES['gallery_images']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+                    $fileName = (string)($_FILES['gallery_images']['name'][$i] ?? '');
+                    if ($errCode === UPLOAD_ERR_NO_FILE && $fileName === '') {
+                        continue;
+                    }
+                    $fileSlice = [
+                        'name'     => $fileName,
+                        'type'     => $_FILES['gallery_images']['type'][$i] ?? '',
+                        'tmp_name' => $_FILES['gallery_images']['tmp_name'][$i] ?? '',
+                        'error'    => $errCode,
+                        'size'     => $_FILES['gallery_images']['size'][$i] ?? 0
+                    ];
+                    $upG = uploadFile($fileSlice, 'products');
+                    if ($upG['success']) {
+                        $galleryPaths[] = $upG['relative_path'];
+                        if (str_starts_with($upG['relative_path'], 'uploads/')) {
+                            $uploadedFilesToRollback[] = __DIR__ . '/../' . $upG['relative_path'];
+                        }
+                    } else {
+                        $error = 'Gallery Image Error (' . ($fileName ?: '#' . ($i + 1)) . '): ' . ($upG['error'] ?? 'Upload failed.');
+                        break;
+                    }
+                }
+            }
+
+            if ($error) {
+                foreach ($uploadedFilesToRollback as $tmpFile) {
+                    if (is_file($tmpFile)) {
+                        @unlink($tmpFile);
+                    }
+                }
+            } else {
                 // Insert Product
                 $stmtIns = $db->prepare("
                     INSERT INTO products (category_id, name, slug, sku, short_description, description, regular_price, sale_price, referral_discount_percent, stock_quantity, featured, status, primary_image)
@@ -81,31 +129,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $productId = (int)$db->lastInsertId();
 
-                // Also insert primary image into product_images table
+                // Insert primary image into product_images table
                 if ($primaryImage) {
                     $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 1, 1)")
                        ->execute(['pid' => $productId, 'img' => $primaryImage]);
                 }
 
-                // Handle Multiple Additional Gallery Images Upload
-                if (!empty($_FILES['gallery_images']['name'][0])) {
-                    $totalFiles = count($_FILES['gallery_images']['name']);
-                    for ($i = 0; $i < $totalFiles; $i++) {
-                        if (!empty($_FILES['gallery_images']['name'][$i])) {
-                            $fileSlice = [
-                                'name'     => $_FILES['gallery_images']['name'][$i],
-                                'type'     => $_FILES['gallery_images']['type'][$i],
-                                'tmp_name' => $_FILES['gallery_images']['tmp_name'][$i],
-                                'error'    => $_FILES['gallery_images']['error'][$i],
-                                'size'     => $_FILES['gallery_images']['size'][$i]
-                            ];
-                            $upG = uploadFile($fileSlice, 'products');
-                            if ($upG['success']) {
-                                $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 0, :ord)")
-                                   ->execute(['pid' => $productId, 'img' => $upG['relative_path'], 'ord' => $i + 2]);
-                            }
-                        }
-                    }
+                // Insert Gallery Images
+                foreach ($galleryPaths as $idx => $gPath) {
+                    $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 0, :ord)")
+                       ->execute(['pid' => $productId, 'img' => $gPath, 'ord' => $idx + 2]);
                 }
 
                 if (function_exists('regenerateSeoAssets')) {
@@ -131,6 +164,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">
@@ -215,14 +250,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="col-md-6">
                 <label class="form-label text-secondary small fw-bold">Primary Thumbnail Image *</label>
-                <input type="file" name="primary_image" class="form-control form-control-ns" accept="image/*" required>
-                <span class="small text-secondary">Main product card image (JPG, PNG, WebP)</span>
+                <input type="file" name="primary_image" class="form-control form-control-ns" accept="image/*" required onchange="if(this.files&&this.files[0]){var r=new FileReader();r.onload=function(e){var img=document.getElementById('addPrimaryPreview');img.src=e.target.result;img.classList.remove('d-none');};r.readAsDataURL(this.files[0]);}">
+                <span class="small text-secondary">Main product card image (JPG, PNG, WebP, GIF, AVIF, max 15MB)</span>
+                <div class="mt-2">
+                    <img id="addPrimaryPreview" src="" alt="Primary Preview" class="rounded border border-secondary d-none" style="height: 80px; width: 80px; object-fit: cover;">
+                </div>
             </div>
 
             <div class="col-md-6">
                 <label class="form-label text-secondary small fw-bold">Additional Gallery Images (Upload 3-4 or more)</label>
-                <input type="file" name="gallery_images[]" class="form-control form-control-ns" accept="image/*" multiple>
-                <span class="small text-secondary">Hold Ctrl / Cmd to select multiple angle shots</span>
+                <input type="file" name="gallery_images[]" class="form-control form-control-ns" accept="image/*" multiple onchange="var box=document.getElementById('addGalleryPreview');box.innerHTML='';if(this.files){Array.from(this.files).forEach(function(f){var r=new FileReader();r.onload=function(e){var img=document.createElement('img');img.src=e.target.result;img.className='rounded border border-secondary';img.style='height:64px;width:64px;object-fit:cover;';box.appendChild(img);};r.readAsDataURL(f);});}">
+                <span class="small text-secondary">Hold Ctrl / Cmd to select multiple angle shots (max 15MB each)</span>
+                <div id="addGalleryPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
             </div>
         </div>
 

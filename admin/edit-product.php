@@ -3,8 +3,11 @@
  * NS Prime Sports - Super Admin Edit Product
  */
 $pageTitle = "Edit Product";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/includes/product_pricing_fields.php';
+
+requireAdminLogin();
 
 $db = getDB();
 $productId = (int)($_GET['id'] ?? 0);
@@ -14,8 +17,8 @@ $stmtP->execute(['id' => $productId]);
 $product = $stmtP->fetch();
 
 if (!$product) {
-    echo "<div class='alert alert-warning'>Product not found. <a href='" . base_url('admin/products.php') . "'>Return</a></div>";
-    require_once __DIR__ . '/includes/footer.php';
+    setFlash('warning', 'Product not found.');
+    header("Location: " . base_url('admin/products.php'));
     exit;
 }
 
@@ -48,7 +51,10 @@ $error = '';
 $categories = $db->query("SELECT id, name FROM categories WHERE status = 'active' ORDER BY name ASC")->fetchAll();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    $overflowErr = detectPostSizeOverflow();
+    if ($overflowErr !== null) {
+        $error = $overflowErr;
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
         $name = trim($_POST['name'] ?? '');
@@ -61,77 +67,111 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $referralDiscountPct = ($rawRefPct === '') ? null : max(0.0, min(100.0, (float)$rawRefPct));
         $stockQuantity = (int)($_POST['stock_quantity'] ?? 0);
         $featured = !empty($_POST['featured']) ? 1 : 0;
-        $status = $_POST['status'] ?? 'active';
+        $status = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
         $shortDesc = trim($_POST['short_description'] ?? '');
         $description = trim($_POST['description'] ?? '');
 
         if (empty($name) || $categoryId <= 0 || $regularPrice <= 0 || $salePrice <= 0) {
             $error = 'Please fill in all mandatory product details and prices.';
         } else {
+            $uploadedFilesToRollback = [];
             $primaryImage = $product['primary_image'];
+            $newPrimaryUploaded = false;
 
-            // Replace Primary Image if uploaded
-            if (!empty($_FILES['primary_image']['name'])) {
+            // Validate & upload Primary Image if provided
+            $hasPrimary = !empty($_FILES['primary_image']['name']) || (isset($_FILES['primary_image']['error']) && $_FILES['primary_image']['error'] !== UPLOAD_ERR_NO_FILE);
+            if ($hasPrimary) {
                 $up = uploadFile($_FILES['primary_image'], 'products');
                 if ($up['success']) {
                     $primaryImage = $up['relative_path'];
-                    $db->prepare("UPDATE product_images SET is_primary = 0 WHERE product_id = :pid")->execute(['pid' => $productId]);
-                    $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 1, 1)")
-                       ->execute(['pid' => $productId, 'img' => $primaryImage]);
+                    $newPrimaryUploaded = true;
+                    if (str_starts_with($primaryImage, 'uploads/')) {
+                        $uploadedFilesToRollback[] = __DIR__ . '/../' . $primaryImage;
+                    }
+                } else {
+                    $error = 'Primary Image Error: ' . ($up['error'] ?? 'Failed to upload image.');
                 }
             }
 
-            // Update product record
-            $stmtUp = $db->prepare("
-                UPDATE products 
-                SET category_id = :cid, name = :name, sku = :sku, short_description = :sdesc,
-                    description = :desc, regular_price = :rp, sale_price = :sp, referral_discount_percent = :rdp, stock_quantity = :stock,
-                    featured = :feat, status = :stat, primary_image = :img
-                WHERE id = :id
-            ");
-            $stmtUp->execute([
-                'cid'   => $categoryId,
-                'name'  => $name,
-                'sku'   => $sku,
-                'sdesc' => $shortDesc,
-                'desc'  => $description,
-                'rp'    => $regularPrice,
-                'sp'    => $salePrice,
-                'rdp'   => $referralDiscountPct,
-                'stock' => $stockQuantity,
-                'feat'  => $featured,
-                'stat'  => $status,
-                'img'   => $primaryImage,
-                'id'    => $productId
-            ]);
-
-            // Handle Additional Gallery Images Upload
-            if (!empty($_FILES['gallery_images']['name'][0])) {
+            // Validate & upload Additional Gallery Images before writing DB
+            $galleryPaths = [];
+            if (!$error && !empty($_FILES['gallery_images']['name']) && is_array($_FILES['gallery_images']['name'])) {
                 $totalFiles = count($_FILES['gallery_images']['name']);
                 for ($i = 0; $i < $totalFiles; $i++) {
-                    if (!empty($_FILES['gallery_images']['name'][$i])) {
-                        $fileSlice = [
-                            'name'     => $_FILES['gallery_images']['name'][$i],
-                            'type'     => $_FILES['gallery_images']['type'][$i],
-                            'tmp_name' => $_FILES['gallery_images']['tmp_name'][$i],
-                            'error'    => $_FILES['gallery_images']['error'][$i],
-                            'size'     => $_FILES['gallery_images']['size'][$i]
-                        ];
-                        $upG = uploadFile($fileSlice, 'products');
-                        if ($upG['success']) {
-                            $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 0, :ord)")
-                               ->execute(['pid' => $productId, 'img' => $upG['relative_path'], 'ord' => $i + 10]);
+                    $errCode = $_FILES['gallery_images']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+                    $fileName = (string)($_FILES['gallery_images']['name'][$i] ?? '');
+                    if ($errCode === UPLOAD_ERR_NO_FILE && $fileName === '') {
+                        continue;
+                    }
+                    $fileSlice = [
+                        'name'     => $fileName,
+                        'type'     => $_FILES['gallery_images']['type'][$i] ?? '',
+                        'tmp_name' => $_FILES['gallery_images']['tmp_name'][$i] ?? '',
+                        'error'    => $errCode,
+                        'size'     => $_FILES['gallery_images']['size'][$i] ?? 0
+                    ];
+                    $upG = uploadFile($fileSlice, 'products');
+                    if ($upG['success']) {
+                        $galleryPaths[] = $upG['relative_path'];
+                        if (str_starts_with($upG['relative_path'], 'uploads/')) {
+                            $uploadedFilesToRollback[] = __DIR__ . '/../' . $upG['relative_path'];
                         }
+                    } else {
+                        $error = 'Gallery Image Error (' . ($fileName ?: '#' . ($i + 1)) . '): ' . ($upG['error'] ?? 'Failed to upload image.');
+                        break;
                     }
                 }
             }
 
-            if (function_exists('regenerateSeoAssets')) {
-                regenerateSeoAssets();
+            if ($error) {
+                foreach ($uploadedFilesToRollback as $tmpFile) {
+                    if (is_file($tmpFile)) {
+                        @unlink($tmpFile);
+                    }
+                }
+            } else {
+                // Update product record
+                $stmtUp = $db->prepare("
+                    UPDATE products 
+                    SET category_id = :cid, name = :name, sku = :sku, short_description = :sdesc,
+                        description = :desc, regular_price = :rp, sale_price = :sp, referral_discount_percent = :rdp, stock_quantity = :stock,
+                        featured = :feat, status = :stat, primary_image = :img
+                    WHERE id = :id
+                ");
+                $stmtUp->execute([
+                    'cid'   => $categoryId,
+                    'name'  => $name,
+                    'sku'   => $sku,
+                    'sdesc' => $shortDesc,
+                    'desc'  => $description,
+                    'rp'    => $regularPrice,
+                    'sp'    => $salePrice,
+                    'rdp'   => $referralDiscountPct,
+                    'stock' => $stockQuantity,
+                    'feat'  => $featured,
+                    'stat'  => $status,
+                    'img'   => $primaryImage,
+                    'id'    => $productId
+                ]);
+
+                if ($newPrimaryUploaded) {
+                    $db->prepare("UPDATE product_images SET is_primary = 0 WHERE product_id = :pid")->execute(['pid' => $productId]);
+                    $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 1, 1)")
+                       ->execute(['pid' => $productId, 'img' => $primaryImage]);
+                }
+
+                foreach ($galleryPaths as $idx => $gPath) {
+                    $db->prepare("INSERT INTO product_images (product_id, image_path, is_primary, display_order) VALUES (:pid, :img, 0, :ord)")
+                       ->execute(['pid' => $productId, 'img' => $gPath, 'ord' => $idx + 10]);
+                }
+
+                if (function_exists('regenerateSeoAssets')) {
+                    regenerateSeoAssets();
+                }
+                setFlash('success', 'Product updated successfully.');
+                header("Location: " . base_url('admin/products.php'));
+                exit;
             }
-            setFlash('success', 'Product updated successfully.');
-            header("Location: " . base_url('admin/products.php'));
-            exit;
         }
     }
 }
@@ -140,6 +180,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $gallery = $db->prepare("SELECT * FROM product_images WHERE product_id = :pid ORDER BY is_primary DESC, id ASC");
 $gallery->execute(['pid' => $productId]);
 $galleryImages = $gallery->fetchAll();
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">
@@ -245,13 +287,17 @@ $galleryImages = $gallery->fetchAll();
             </div>
 
             <div class="col-md-6">
-                <label class="form-label text-secondary small fw-bold">Replace Primary Thumbnail</label>
-                <input type="file" name="primary_image" class="form-control form-control-ns" accept="image/*">
+                <label class="form-label text-secondary small fw-bold">Replace Primary Thumbnail (Max 15MB)</label>
+                <input type="file" name="primary_image" class="form-control form-control-ns" accept="image/*" onchange="if(this.files&&this.files[0]){var r=new FileReader();r.onload=function(e){var img=document.getElementById('editPrimaryPreview');img.src=e.target.result;img.classList.remove('d-none');};r.readAsDataURL(this.files[0]);}">
+                <div class="mt-2">
+                    <img id="editPrimaryPreview" src="<?= $product['primary_image'] ? upload_url($product['primary_image']) : '' ?>" alt="Primary Preview" class="rounded border border-secondary <?= $product['primary_image'] ? '' : 'd-none' ?>" style="height: 70px; width: 70px; object-fit: cover;">
+                </div>
             </div>
 
             <div class="col-md-6">
-                <label class="form-label text-secondary small fw-bold">Upload More Gallery Images</label>
-                <input type="file" name="gallery_images[]" class="form-control form-control-ns" accept="image/*" multiple>
+                <label class="form-label text-secondary small fw-bold">Upload More Gallery Images (Max 15MB each)</label>
+                <input type="file" name="gallery_images[]" class="form-control form-control-ns" accept="image/*" multiple onchange="var box=document.getElementById('editGalleryPreview');box.innerHTML='';if(this.files){Array.from(this.files).forEach(function(f){var r=new FileReader();r.onload=function(e){var img=document.createElement('img');img.src=e.target.result;img.className='rounded border border-secondary';img.style='height:64px;width:64px;object-fit:cover;';box.appendChild(img);};r.readAsDataURL(f);});}">
+                <div id="editGalleryPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
             </div>
         </div>
 

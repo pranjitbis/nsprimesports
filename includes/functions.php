@@ -76,8 +76,12 @@ function upload_url(?string $path = ''): string {
     if ($path === '') {
         return asset_url('images/logo.png');
     }
-    // If it's already an absolute or valid relative path
-    if (strpos($path, 'http://') === 0 || strpos($path, 'https://') === 0) {
+    // Pass through full URLs and inline data URIs (used in read-only serverless demo mode)
+    if (
+        strpos($path, 'http://') === 0 ||
+        strpos($path, 'https://') === 0 ||
+        strpos($path, 'data:image/') === 0
+    ) {
         return $path;
     }
     $cleanPath = ltrim($path, '/');
@@ -685,58 +689,184 @@ function validateCoupon(string $code, float $subtotal, ?int $userId = null, arra
 }
 
 /**
+ * Detect when a POST multipart payload exceeded PHP's post_max_size limit,
+ * leaving $_POST and $_FILES empty instead of submitting form fields.
+ */
+function detectPostSizeOverflow(): ?string {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        return null;
+    }
+    if (!empty($_POST) || !empty($_FILES)) {
+        return null;
+    }
+    $contentLength = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+    if ($contentLength <= 0) {
+        return null;
+    }
+    $rawLimit = trim((string)ini_get('post_max_size'));
+    if ($rawLimit === '' || $rawLimit === '0') {
+        return null;
+    }
+    $unit = strtolower(substr($rawLimit, -1));
+    $bytes = (int)$rawLimit;
+    if ($unit === 'g') {
+        $bytes *= 1024 * 1024 * 1024;
+    } elseif ($unit === 'm') {
+        $bytes *= 1024 * 1024;
+    } elseif ($unit === 'k') {
+        $bytes *= 1024;
+    }
+    if ($bytes > 0 && $contentLength > $bytes) {
+        return "Uploaded file(s) exceed server POST limit ({$rawLimit}). Please upload smaller images (under 15MB each).";
+    }
+    return null;
+}
+
+/**
  * File Upload Handler (Security Hardened)
  */
-function uploadFile(array $file, string $subfolder, array $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp']): array {
+function uploadFile(array $file, string $subfolder, array $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif', 'bmp']): array {
     if (!isset($file['error']) || is_array($file['error'])) {
-        return ['success' => false, 'error' => 'Invalid file parameter.'];
+        return ['success' => false, 'error' => 'Invalid file upload payload.'];
     }
 
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        return ['success' => false, 'error' => 'File upload error code: ' . $file['error']];
+        $errMessages = [
+            UPLOAD_ERR_INI_SIZE   => 'Uploaded file exceeds server max file size (' . ini_get('upload_max_filesize') . ').',
+            UPLOAD_ERR_FORM_SIZE  => 'Uploaded file exceeds the allowed form size limit.',
+            UPLOAD_ERR_PARTIAL    => 'File was only partially uploaded. Please try again.',
+            UPLOAD_ERR_NO_FILE    => 'Please choose a file to upload.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Server temporary upload folder is missing.',
+            UPLOAD_ERR_CANT_WRITE => 'Server could not write the uploaded file to temporary storage.',
+            UPLOAD_ERR_EXTENSION  => 'File upload was stopped by a PHP extension.',
+        ];
+        return [
+            'success' => false,
+            'error'   => $errMessages[$file['error']] ?? ('File upload error code: ' . $file['error']),
+        ];
     }
 
-    // Limit to 5MB
-    if ($file['size'] > 5 * 1024 * 1024) {
-        return ['success' => false, 'error' => 'File size exceeds maximum 5MB limit.'];
+    $tmpName = $file['tmp_name'] ?? '';
+    if ($tmpName === '' || !is_file($tmpName)) {
+        return ['success' => false, 'error' => 'Uploaded temporary file is missing.'];
     }
 
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $mime = $finfo->file($file['tmp_name']);
+    // Limit to 15MB
+    if ((int)($file['size'] ?? 0) > 15 * 1024 * 1024) {
+        return ['success' => false, 'error' => 'File size exceeds the maximum 15MB limit.'];
+    }
+
+    $mime = '';
+    if (class_exists('finfo')) {
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = strtolower((string)$finfo->file($tmpName));
+    }
+    if (($mime === '' || $mime === 'application/octet-stream') && function_exists('getimagesize')) {
+        $imgInfo = @getimagesize($tmpName);
+        if (!empty($imgInfo[2])) {
+            $mime = strtolower((string)image_type_to_mime_type($imgInfo[2]));
+        }
+    }
+
     $allowedMimes = [
-        'image/jpeg' => 'jpg',
-        'image/jpg'  => 'jpg',
-        'image/png'  => 'png',
-        'image/webp' => 'webp',
+        'image/jpeg'      => 'jpg',
+        'image/jpg'       => 'jpg',
+        'image/pjpeg'     => 'jpg',
+        'image/png'       => 'png',
+        'image/x-png'     => 'png',
+        'image/webp'      => 'webp',
+        'image/gif'       => 'gif',
+        'image/avif'      => 'avif',
+        'image/bmp'       => 'bmp',
+        'image/x-ms-bmp'  => 'bmp',
     ];
 
     if (!array_key_exists($mime, $allowedMimes)) {
-        return ['success' => false, 'error' => 'Invalid image format. Only JPG, PNG, and WebP are permitted.'];
+        return ['success' => false, 'error' => 'Unsupported image format (' . ($mime ?: 'unknown') . '). Please upload JPG, PNG, WebP, GIF, AVIF, or BMP.'];
     }
 
-    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $ext = strtolower($ext);
-    if (!in_array($ext, $allowedExtensions)) {
+    $ext = strtolower((string)pathinfo((string)($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $allowedLower = array_map('strtolower', $allowedExtensions);
+    if (!in_array($ext, $allowedLower, true)) {
         $ext = $allowedMimes[$mime];
     }
 
-    $targetDir = __DIR__ . '/../uploads/' . trim($subfolder, '/');
+    $subClean = trim($subfolder, '/\\');
+    $targetDir = __DIR__ . '/../uploads/' . $subClean;
     if (!is_dir($targetDir)) {
-        mkdir($targetDir, 0755, true);
+        @mkdir($targetDir, 0755, true);
     }
 
     $uniqueName = bin2hex(random_bytes(16)) . '.' . $ext;
     $destination = $targetDir . '/' . $uniqueName;
 
-    if (!move_uploaded_file($file['tmp_name'], $destination)) {
-        return ['success' => false, 'error' => 'Failed to save uploaded file.'];
+    if (is_dir($targetDir) && is_writable($targetDir) && @move_uploaded_file($tmpName, $destination)) {
+        return [
+            'success'       => true,
+            'relative_path' => 'uploads/' . $subClean . '/' . $uniqueName,
+            'filename'      => $uniqueName
+        ];
     }
 
-    return [
-        'success'      => true,
-        'relative_path'=> 'uploads/' . trim($subfolder, '/') . '/' . $uniqueName,
-        'filename'     => $uniqueName
-    ];
+    // Serverless read-only filesystem fallback (SQLite demo DB stores data URI cleanly in TEXT column)
+    $isSqliteDemo = false;
+    try {
+        $isSqliteDemo = getDB()->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite';
+    } catch (Throwable $e) {
+        $isSqliteDemo = false;
+    }
+
+    if ($isSqliteDemo) {
+        $rawBytes = @file_get_contents($tmpName);
+        if ($rawBytes !== false && strlen($rawBytes) > 0) {
+            if (extension_loaded('gd') && function_exists('imagecreatefromstring')) {
+                $src = @imagecreatefromstring($rawBytes);
+                if ($src !== false) {
+                    $w = imagesx($src);
+                    $h = imagesy($src);
+                    $maxW = ($subClean === 'banners') ? 1280 : 900;
+                    $dst = $src;
+                    if ($w > $maxW && $w > 0 && $h > 0) {
+                        $newH = max(1, (int)round($h * ($maxW / $w)));
+                        $resized = imagecreatetruecolor($maxW, $newH);
+                        imagealphablending($resized, false);
+                        imagesavealpha($resized, true);
+                        imagecopyresampled($resized, $src, 0, 0, 0, 0, $maxW, $newH, $w, $h);
+                        $dst = $resized;
+                    }
+                    ob_start();
+                    $outMime = ($ext === 'png' || $ext === 'webp') ? 'image/webp' : 'image/jpeg';
+                    if ($outMime === 'image/webp' && function_exists('imagewebp')) {
+                        imagewebp($dst, null, 82);
+                    } else {
+                        $outMime = 'image/jpeg';
+                        imagejpeg($dst, null, 82);
+                    }
+                    $encoded = ob_get_clean();
+                    if ($dst !== $src) {
+                        imagedestroy($dst);
+                    }
+                    imagedestroy($src);
+                    if ($encoded !== false && strlen($encoded) > 0) {
+                        return [
+                            'success'       => true,
+                            'relative_path' => 'data:' . $outMime . ';base64,' . base64_encode($encoded),
+                            'filename'      => $uniqueName
+                        ];
+                    }
+                }
+            }
+            if (strlen($rawBytes) <= 1024 * 1024) {
+                return [
+                    'success'       => true,
+                    'relative_path' => 'data:' . $mime . ';base64,' . base64_encode($rawBytes),
+                    'filename'      => $uniqueName
+                ];
+            }
+        }
+    }
+
+    return ['success' => false, 'error' => 'Failed to save uploaded file. Please ensure uploads/' . $subClean . ' is writable.'];
 }
 
 /**

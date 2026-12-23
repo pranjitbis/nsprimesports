@@ -3,7 +3,10 @@
  * NS Prime Sports - Super Admin Banners Management
  */
 $pageTitle = "Banner Slider Management";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 
@@ -26,6 +29,7 @@ if (isset($_GET['toggle_status_id']) && verify_csrf_token($_GET['csrf_token'] ??
 }
 
 $banners = $db->query("SELECT * FROM banners ORDER BY display_order ASC, id DESC")->fetchAll();
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">

@@ -3,7 +3,10 @@
  * NS Prime Sports - Super Admin Edit Banner
  */
 $pageTitle = "Edit Hero Banner";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 $bannerId = (int)($_GET['id'] ?? 0);
@@ -13,15 +16,18 @@ $stmt->execute(['id' => $bannerId]);
 $banner = $stmt->fetch();
 
 if (!$banner) {
-    echo "<div class='alert alert-warning'>Banner not found. <a href='" . base_url('admin/banners.php') . "'>Return</a></div>";
-    require_once __DIR__ . '/includes/footer.php';
+    setFlash('warning', 'Banner not found.');
+    header("Location: " . base_url('admin/banners.php'));
     exit;
 }
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    $overflowErr = detectPostSizeOverflow();
+    if ($overflowErr !== null) {
+        $error = $overflowErr;
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
         $title = trim($_POST['title'] ?? '');
@@ -29,41 +35,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $btnText = trim($_POST['btn_text'] ?? 'Shop Now');
         $btnLink = trim($_POST['btn_link'] ?? 'products.php');
         $displayOrder = (int)($_POST['display_order'] ?? 0);
-        $status = $_POST['status'] ?? 'active';
+        $status = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 
         if (empty($title)) {
             $error = 'Please provide banner headline title.';
         } else {
             $imgPath = $banner['image'];
-            if (!empty($_FILES['image']['name'])) {
+            $hasNewFile = !empty($_FILES['image']['name']) || (isset($_FILES['image']['error']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE);
+            if ($hasNewFile) {
                 $up = uploadFile($_FILES['image'], 'banners');
                 if ($up['success']) {
                     $imgPath = $up['relative_path'];
+                } else {
+                    $error = 'Banner upload error: ' . ($up['error'] ?? 'Failed to upload image.');
                 }
             }
 
-            $stmtUp = $db->prepare("
-                UPDATE banners 
-                SET title = :t, subtitle = :sub, image = :img, btn_text = :bt, btn_link = :bl, display_order = :ord, status = :stat
-                WHERE id = :id
-            ");
-            $stmtUp->execute([
-                't'    => $title,
-                'sub'  => $subtitle,
-                'img'  => $imgPath,
-                'bt'   => $btnText,
-                'bl'   => $btnLink,
-                'ord'  => $displayOrder,
-                'stat' => $status,
-                'id'   => $bannerId
-            ]);
+            if (!$error) {
+                $stmtUp = $db->prepare("
+                    UPDATE banners 
+                    SET title = :t, subtitle = :sub, image = :img, btn_text = :bt, btn_link = :bl, display_order = :ord, status = :stat
+                    WHERE id = :id
+                ");
+                $stmtUp->execute([
+                    't'    => $title,
+                    'sub'  => $subtitle,
+                    'img'  => $imgPath,
+                    'bt'   => $btnText,
+                    'bl'   => $btnLink,
+                    'ord'  => $displayOrder,
+                    'stat' => $status,
+                    'id'   => $bannerId
+                ]);
 
-            setFlash('success', 'Banner updated successfully.');
-            header("Location: " . base_url('admin/banners.php'));
-            exit;
+                setFlash('success', 'Banner updated successfully.');
+                header("Location: " . base_url('admin/banners.php'));
+                exit;
+            }
         }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">
@@ -111,13 +124,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </select>
             </div>
             <div class="col-12">
-                <label class="form-label text-secondary small fw-bold">Replace Banner Image</label>
-                <input type="file" name="image" class="form-control form-control-ns" accept="image/*">
-                <?php if ($banner['image']): ?>
-                    <div class="mt-2">
-                        <img src="<?= upload_url($banner['image']) ?>" alt="Banner Preview" class="rounded border border-secondary" style="height: 90px; max-width: 250px; object-fit: cover;">
-                    </div>
-                <?php endif; ?>
+                <label class="form-label text-secondary small fw-bold">Replace Banner Image (Max 15MB)</label>
+                <input type="file" name="image" class="form-control form-control-ns" accept="image/*" onchange="if(this.files&&this.files[0]){var r=new FileReader();r.onload=function(e){var img=document.getElementById('bannerEditPreview');img.src=e.target.result;img.classList.remove('d-none');};r.readAsDataURL(this.files[0]);}">
+                <div class="mt-2">
+                    <img id="bannerEditPreview" src="<?= $banner['image'] ? upload_url($banner['image']) : '' ?>" alt="Banner Preview" class="rounded border border-secondary <?= $banner['image'] ? '' : 'd-none' ?>" style="height: 90px; max-width: 250px; object-fit: cover;">
+                </div>
             </div>
         </div>
 

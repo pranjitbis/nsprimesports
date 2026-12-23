@@ -3,7 +3,10 @@
  * NS Prime Sports - Super Admin Edit Category
  */
 $pageTitle = "Edit Category";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 $catId = (int)($_GET['id'] ?? 0);
@@ -13,15 +16,18 @@ $stmt->execute(['id' => $catId]);
 $cat = $stmt->fetch();
 
 if (!$cat) {
-    echo "<div class='alert alert-warning'>Category not found. <a href='" . base_url('admin/categories.php') . "'>Return</a></div>";
-    require_once __DIR__ . '/includes/footer.php';
+    setFlash('warning', 'Category not found.');
+    header("Location: " . base_url('admin/categories.php'));
     exit;
 }
 
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    $overflowErr = detectPostSizeOverflow();
+    if ($overflowErr !== null) {
+        $error = $overflowErr;
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
         $name = trim($_POST['name'] ?? '');
@@ -36,7 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please enter a category name.';
         } else {
             $imagePath = $cat['image'];
-            if (!empty($_FILES['image']['name'])) {
+            $hasImg = !empty($_FILES['image']['name']) || (isset($_FILES['image']['error']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE);
+            if ($hasImg) {
                 $up = uploadFile($_FILES['image'], 'categories');
                 if ($up['success']) {
                     $imagePath = $up['relative_path'];
@@ -70,6 +77,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">

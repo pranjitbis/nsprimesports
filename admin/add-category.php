@@ -3,13 +3,19 @@
  * NS Prime Sports - Super Admin Add Category
  */
 $pageTitle = "Add Category";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
+    $overflowErr = detectPostSizeOverflow();
+    if ($overflowErr !== null) {
+        $error = $overflowErr;
+    } elseif (!verify_csrf_token($_POST['csrf_token'] ?? '')) {
         $error = 'Session expired. Please try again.';
     } else {
         $name = trim($_POST['name'] ?? '');
@@ -32,12 +38,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $imagePath = null;
-            if (!empty($_FILES['image']['name'])) {
+            $hasImg = !empty($_FILES['image']['name']) || (isset($_FILES['image']['error']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE);
+            if ($hasImg) {
                 $up = uploadFile($_FILES['image'], 'categories');
                 if ($up['success']) {
                     $imagePath = $up['relative_path'];
                 } else {
-                    $error = 'Image error: ' . $up['error'];
+                    $error = 'Image error: ' . ($up['error'] ?? 'Failed to upload image.');
                 }
             }
 
@@ -65,6 +72,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">

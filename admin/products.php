@@ -3,7 +3,10 @@
  * NS Prime Sports - Super Admin Products Listing
  */
 $pageTitle = "Product Management";
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/auth.php';
+
+requireAdminLogin();
 
 $db = getDB();
 
@@ -66,6 +69,7 @@ $stmt->execute($params);
 $products = $stmt->fetchAll();
 
 $categories = $db->query("SELECT id, name FROM categories ORDER BY name ASC")->fetchAll();
+require_once __DIR__ . '/includes/header.php';
 ?>
 
 <div class="bg-ns-card border-ns-dark rounded-3 p-4 mb-4">
