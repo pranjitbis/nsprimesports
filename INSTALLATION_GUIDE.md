@@ -26,19 +26,16 @@ Then visit:
 
 ---
 
-## 2. Default Credentials
+## 2. Admin & Customer Accounts
 
 ### Super Admin Portal:
 - **URL:** `/admin/login.php`
-- **Username / Email:** `admin@nsprimesports.com`
-- **Password:** `Admin@123456`
-> *Recommendation: Update your admin password and email immediately after logging in from Settings or Database.*
+- **Account:** `superadmin` (`admin@nsprimesports.com`) — set a unique password during database provisioning or password rotation.
+> *Security Note: Never publish or display default credentials on live login pages.*
 
-### Sample Customer Account:
-- **URL:** `/login.php`
-- **Email:** `rahul.sharma@example.com`
-- **Password:** `User@123456`
-- **Referral Code:** `NS-RAHUL01`
+### Customer Registration:
+- **URL:** `/register.php` & `/login.php`
+- Customers can register a new account directly via OTP verification on the storefront.
 
 ---
 

@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label class="form-label text-secondary small fw-bold">Admin Username or Email</label>
                 <div class="input-group">
                     <span class="input-group-text bg-dark border-ns-dark text-secondary"><i class="fas fa-user-shield"></i></span>
-                    <input type="text" name="username_or_email" class="form-control form-control-ns" placeholder="admin@nsprimesports.com" value="<?= e($_POST['username_or_email'] ?? '') ?>" required autofocus>
+                    <input type="text" name="username_or_email" class="form-control form-control-ns" placeholder="Enter admin username or email" value="<?= e($_POST['username_or_email'] ?? '') ?>" required autofocus>
                 </div>
             </div>
 
@@ -100,12 +100,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <i class="fas fa-right-to-bracket me-2"></i> Login to Dashboard
             </button>
         </form>
-
-        <div class="p-3 bg-dark border border-ns-dark rounded mt-4 text-center small text-secondary">
-            <strong>Default Super Admin Credentials:</strong><br>
-            Email: <code class="text-white">admin@nsprimesports.com</code><br>
-            Password: <code class="text-white">Admin@123456</code>
-        </div>
 
         <div class="text-center mt-4">
             <a href="<?= base_url() ?>" class="text-secondary small text-decoration-none">

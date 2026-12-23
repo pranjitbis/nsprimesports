@@ -106,12 +106,6 @@ require_once __DIR__ . '/includes/navbar.php';
                         </button>
                     </form>
 
-                    <div class="p-3 bg-dark border border-ns-dark rounded mt-4 text-center small text-secondary">
-                        <strong>Demo Customer Login:</strong><br>
-                        Email: <code class="text-white">rahul.sharma@example.com</code><br>
-                        Password: <code class="text-white">User@123456</code>
-                    </div>
-
                     <div class="text-center mt-4 text-secondary small">
                         Don't have an account yet? <a href="<?= base_url('register.php') ?>" class="text-ns-red fw-bold text-decoration-none">Create Account</a>
                     </div>

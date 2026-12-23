@@ -402,14 +402,14 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- SEED DATA
 -- ==========================================
 
--- Admin User: admin@nsprimesports.com / Admin@123456
+-- Admin User (rotate password after import)
 INSERT INTO `admins` (`id`, `username`, `email`, `password`, `full_name`, `role`, `status`) VALUES
-(1, 'superadmin', 'admin@nsprimesports.com', '$2y$10$Qamc4tEzPHnOX4XDXlXzpe73ucNUGFUVHSW/puEC5Q4VRKWGLniXW', 'Super Admin', 'super_admin', 'active');
+(1, 'superadmin', 'admin@nsprimesports.com', '$2y$10$j/V8YZSpS32iZHCFruN3xuTvyDS2BZ/It3HWY.tbY1MwrCnqV0Hsy', 'Super Admin', 'super_admin', 'active');
 
--- Customers: rahul.sharma@example.com / User@123456
+-- Seed Customers
 INSERT INTO `users` (`id`, `full_name`, `email`, `mobile`, `password`, `referral_code`, `referred_by_code`, `status`) VALUES
-(1, 'Rahul Sharma', 'rahul.sharma@example.com', '9876543210', '$2y$10$jIzULt9Jdo5hR.tvyucYO.Ge3yw0cw0VkkgmDxbCyYIbOYa/OEj5W', 'NS-RAHUL01', NULL, 'active'),
-(2, 'Priya Singh', 'priya.singh@example.com', '9812345678', '$2y$10$jIzULt9Jdo5hR.tvyucYO.Ge3yw0cw0VkkgmDxbCyYIbOYa/OEj5W', 'NS-PRIYA02', 'NS-RAHUL01', 'active');
+(1, 'Rahul Sharma', 'rahul.sharma@example.com', '9876543210', '$2y$10$QCP0wYY3f6l80BKzRS.hYe.qDvaFRFOaAyHe7arZ.eKYh8jZoEdZK', 'NS-RAHUL01', NULL, 'active'),
+(2, 'Priya Singh', 'priya.singh@example.com', '9812345678', '$2y$10$QCP0wYY3f6l80BKzRS.hYe.qDvaFRFOaAyHe7arZ.eKYh8jZoEdZK', 'NS-PRIYA02', 'NS-RAHUL01', 'active');
 
 -- Referral Codes
 INSERT INTO `referral_codes` (`id`, `user_id`, `code`) VALUES
