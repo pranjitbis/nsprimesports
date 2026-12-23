@@ -149,7 +149,7 @@ $reviewsStmt = $db->query("
     JOIN products p ON pr.product_id = p.id
     WHERE pr.status = 'approved'
     ORDER BY pr.id DESC
-    LIMIT 3
+    LIMIT 12
 ");
 $recentReviews = $reviewsStmt->fetchAll();
 ?>
@@ -565,36 +565,49 @@ $recentReviews = $reviewsStmt->fetchAll();
 
     <!-- Customer Reviews & Testimonials -->
     <?php if (!empty($recentReviews)): ?>
-        <section class="container-fluid px-3 px-md-4 px-xl-5 mb-5">
-            <div class="text-center mb-4">
-                <span class="text-ns-red fw-bold text-uppercase small"><i class="fas fa-comments me-1"></i> Verified Cricketer Feedback</span>
-                <h3 class="text-white fw-bold">What Our Players Say</h3>
+        <section class="container-fluid px-3 px-md-4 px-xl-5 mb-5 ns-slider-section">
+            <div class="d-flex justify-content-between align-items-end mb-4">
+                <div>
+                    <span class="ns-section-accent"><i class="fas fa-comments me-1"></i> Verified Cricketer Feedback</span>
+                    <h3 class="ns-section-title mb-0">What Our Players Say</h3>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="ns-slider-nav-btn ns-nav-prev-reviews" type="button" aria-label="Previous Player Reviews">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="ns-slider-nav-btn ns-nav-next-reviews" type="button" aria-label="Next Player Reviews">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
             </div>
-            <div class="row g-4">
-                <?php foreach ($recentReviews as $rev): ?>
-                    <div class="col-md-4">
-                        <div class="p-4 bg-ns-card border-ns-dark rounded-3 h-100 d-flex flex-column">
-                            <div class="d-flex text-warning mb-2">
-                                <?php for ($i = 1; $i <= 5; $i++): ?>
-                                    <i class="fas fa-star<?= $i <= $rev['rating'] ? '' : '-o' ?>"></i>
-                                <?php endfor; ?>
-                            </div>
-                            <h6 class="text-white fw-bold mb-2"><?= e($rev['review_title']) ?></h6>
-                            <p class="text-secondary small fst-italic flex-grow-1">
-                                "<?= e($rev['review_text']) ?>"
-                            </p>
-                            <div class="border-top border-ns-dark pt-3 d-flex align-items-center gap-3">
-                                <div class="bg-dark rounded-circle text-ns-red fw-bold d-flex align-items-center justify-content-center" style="width:38px;height:38px;">
-                                    <i class="fas fa-user-check"></i>
+
+            <div class="swiper ns-reviews-slider">
+                <div class="swiper-wrapper">
+                    <?php foreach ($recentReviews as $rev): ?>
+                        <div class="swiper-slide h-auto">
+                            <div class="p-4 bg-ns-card border-ns-dark rounded-3 h-100 d-flex flex-column">
+                                <div class="d-flex text-warning mb-2">
+                                    <?php for ($i = 1; $i <= 5; $i++): ?>
+                                        <i class="<?= $i <= $rev['rating'] ? 'fas' : 'far' ?> fa-star"></i>
+                                    <?php endfor; ?>
                                 </div>
-                                <div>
-                                    <div class="text-white fw-semibold small"><?= e($rev['reviewer_name']) ?></div>
-                                    <div class="text-success small"><i class="fas fa-circle-check me-1"></i> Verified Purchaser</div>
+                                <h6 class="text-white fw-bold mb-2"><?= e($rev['review_title']) ?></h6>
+                                <p class="text-secondary small fst-italic flex-grow-1">
+                                    "<?= e($rev['review_text']) ?>"
+                                </p>
+                                <div class="border-top border-ns-dark pt-3 d-flex align-items-center gap-3">
+                                    <div class="bg-dark rounded-circle text-ns-red fw-bold d-flex align-items-center justify-content-center" style="width:38px;height:38px;">
+                                        <i class="fas fa-user-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-white fw-semibold small"><?= e($rev['reviewer_name']) ?></div>
+                                        <div class="text-success small"><i class="fas fa-circle-check me-1"></i> Verified Purchaser</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </section>
     <?php endif; ?>

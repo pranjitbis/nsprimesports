@@ -64,6 +64,32 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // 2b. Initialize Player Reviews Carousel Slider
+    if (document.querySelector('.ns-reviews-slider')) {
+        new Swiper('.ns-reviews-slider', {
+            slidesPerView: 1.15,
+            spaceBetween: 16,
+            grabCursor: true,
+            watchOverflow: true,
+            speed: 400,
+            resistanceRatio: 0.85,
+            navigation: {
+                prevEl: '.ns-nav-prev-reviews',
+                nextEl: '.ns-nav-next-reviews',
+            },
+            breakpoints: {
+                576: {
+                    slidesPerView: 2,
+                    spaceBetween: 18,
+                },
+                992: {
+                    slidesPerView: 3,
+                    spaceBetween: 24,
+                }
+            }
+        });
+    }
+
     // 3. Quantity Selector Buttons
     document.querySelectorAll('.ns-qty-group').forEach(group => {
         const input = group.querySelector('.ns-qty-input');
